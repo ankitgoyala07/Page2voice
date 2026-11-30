@@ -1,16 +1,19 @@
-package com.example.page2voice
+package com.example.page2voice.view
 
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -58,14 +60,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.example.page2voice.ui.theme.CameraPermissionBackground
-import com.example.page2voice.ui.theme.CameraPermissionBody
-import com.example.page2voice.ui.theme.CameraPermissionCardBorder
-import com.example.page2voice.ui.theme.CameraPermissionFlash
-import com.example.page2voice.ui.theme.CameraPermissionHalo
-import com.example.page2voice.ui.theme.CameraPermissionPurple
-import com.example.page2voice.ui.theme.CameraPermissionTitle
-import com.example.page2voice.ui.theme.CameraPermissionWhite
+import com.example.page2voice.R
+import com.example.page2voice.ui.theme.*
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 
 class CameraPermissionActivity : ComponentActivity() {
@@ -73,7 +69,7 @@ class CameraPermissionActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            Page2VoiceTheme(dynamicColor = false) {
+            Page2VoiceTheme() {
                 ScanDocumentScreen(onBack = ::finish)
             }
         }
@@ -92,12 +88,12 @@ private fun ScanDocumentScreen(onBack: () -> Unit) {
     }
     var showPermissionDialog by remember { mutableStateOf(false) }
     var permanentlyDenied by remember { mutableStateOf(false) }
-    var capturedPhoto by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+    var capturedPhoto by remember { mutableStateOf<Bitmap?>(null) }
 
-    val cameraCapture = androidx.activity.compose.rememberLauncherForActivityResult(
+    val cameraCapture = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicturePreview()
     ) { photo -> capturedPhoto = photo }
-    val cameraPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+    val cameraPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         permissionGranted = granted
@@ -107,7 +103,7 @@ private fun ScanDocumentScreen(onBack: () -> Unit) {
             showPermissionDialog = true
         }
     }
-    val galleryPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+    val galleryPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
     ) { _: Uri? -> }
 
@@ -229,7 +225,7 @@ private fun ScanDocumentScreen(onBack: () -> Unit) {
                     shape = RoundedCornerShape(13.dp),
                     colors = CardDefaults.cardColors(containerColor = CameraPermissionWhite),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                    border = androidx.compose.foundation.BorderStroke(0.7.dp, CameraPermissionCardBorder)
+                    border = BorderStroke(0.7.dp, CameraPermissionCardBorder)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 13.dp),
@@ -279,7 +275,7 @@ private fun ScanDocumentScreen(onBack: () -> Unit) {
 @Preview(showBackground = true, widthDp = 360, heightDp = 740, name = "Camera Permission")
 @Composable
 private fun ScanDocumentScreenPreview() {
-    Page2VoiceTheme(dynamicColor = false) {
+    Page2VoiceTheme() {
         ScanDocumentScreen(onBack = {})
     }
 }
