@@ -1,6 +1,5 @@
 package com.example.page2voice.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -13,21 +12,33 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = Primary,
+    secondary = Accent,
+
+    background = MainText,
+    surface = Color(0xFF0F172A),
+
+    onPrimary = Surface,
+    onSecondary = Surface,
+    onBackground = Surface,
+    onSurface = Surface,
+
+    error = Error,
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = Primary,
-    primaryContainer = PrimaryDark,
     secondary = Accent,
+
     background = Background,
     surface = Surface,
-    onPrimary = Color.White,
-    onSecondary = Color.White,
+
+    onPrimary = Surface,
+    onSecondary = Surface,
     onBackground = MainText,
-    onSurface = MainText
+    onSurface = MainText,
+
+    error = Error,
 )
 
 @Composable
@@ -38,7 +49,7 @@ fun Page2VoiceTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        dynamicColor && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }

@@ -60,7 +60,10 @@ fun ForgetPasswordScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 24.dp),
+                .padding(
+    horizontal = Dimens.screenPadding,
+    vertical = Dimens.lg
+),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(20.dp))
@@ -76,7 +79,9 @@ fun ForgetPasswordScreen(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(Surface)
+                        .background(
+    Primary.copy(alpha = 0.08f)
+)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -93,7 +98,7 @@ fun ForgetPasswordScreen(
                 modifier = Modifier
                     .size(64.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Primary.copy(alpha = 0.1f)),
+                    .background(Background),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -108,8 +113,7 @@ fun ForgetPasswordScreen(
             // App Name
             Text(
                 text = "Page2Voice",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineLarge,
                 color = MainText
             )
 
@@ -122,14 +126,13 @@ fun ForgetPasswordScreen(
             ) {
                 Text(
                     text = "Forgot Password?",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineLarge,
                     color = MainText
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Don't worry! Enter your registered email address and we'll send you a link to reset your password.",
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = SecondaryText,
                     lineHeight = 20.sp
                 )
@@ -160,7 +163,7 @@ fun ForgetPasswordScreen(
                     )
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Dimens.buttonRadius),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Primary,
                     unfocusedBorderColor = Border,
@@ -171,7 +174,7 @@ fun ForgetPasswordScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(Dimens.textFieldHeight)
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -179,14 +182,14 @@ fun ForgetPasswordScreen(
             // Send Reset Link Button
             Button(
                 onClick = { onSendResetLinkClick(email) },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Dimens.buttonRadius),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Primary,
                     contentColor = Color.White
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(Dimens.buttonHeight)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -11,6 +17,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Page2Voice">
+
+        <!-- Login Screen -->
         <activity
             android:name=".view.LoginActivity"
             android:exported="true"
@@ -19,28 +27,81 @@
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Home Page Screen -->
+        <activity
+            android:name=".view.HomePageActivity"
+            android:exported="true"
+<<<<<<< HEAD
+            android:label="Camera Permission"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize">
+=======
+            android:label="@string/title_activity_home_page"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Sign Up Screen -->
+        <activity
+            android:name=".view.SignUpActivity"
+            android:exported="true"
+            android:label="@string/title_activity_sign_up"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Forgot Password Screen -->
+        <activity
+            android:name=".view.ForgetPasswordActivity"
+            android:exported="true"
+            android:label="@string/title_activity_forget_password"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Camera Permission Screen -->
+        <activity
+            android:name=".view.CameraPermissionActivity"
+            android:exported="true"
+            android:label="@string/title_activity_camera_permission"
+            android:theme="@style/Theme.Page2Voice">
+>>>>>>> 777b1c29f390d6326f6004d9659a8e0e5e34acb5
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- My Library Screen -->
         <activity
-            android:name=".view.HomePageActivity"
-            android:exported="false"
-            android:label="@string/title_activity_home_page"
+            android:name=".view.MyLibraryActivity"
+            android:exported="true"
+            android:label="@string/title_activity_my_library"
             android:theme="@style/Theme.Page2Voice"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".view.SignUpActivity"
-            android:exported="false"
-            android:label="@string/title_activity_sign_up"
-            android:theme="@style/Theme.Page2Voice"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".view.ForgetPasswordActivity"
-            android:exported="false"
-            android:label="@string/title_activity_forget_password"
-            android:theme="@style/Theme.Page2Voice"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
     </application>
 
 </manifest>

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.R
 import com.example.page2voice.ui.theme.*
+import com.example.page2voice.ui.theme.Dimens
 
 class LoginActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,21 +71,21 @@ fun LoginScreen(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = Background
+        color = Color(0xFFF5F3FF)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = Dimens.screenPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(64.dp))
 
             Box(
                 modifier = Modifier
                     .size(64.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Primary.copy(alpha = 0.1f)),
+                     .background(Background),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -98,8 +99,7 @@ fun LoginScreen(
 
             Text(
                 text = "Page2Voice",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineLarge,
                 color = MainText
             )
 
@@ -111,14 +111,13 @@ fun LoginScreen(
             ) {
                 Text(
                     text = "Welcome Back!",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineLarge,
                     color = MainText
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "Sign in to continue your reading journey.",
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = SecondaryText
                 )
             }
@@ -147,7 +146,7 @@ fun LoginScreen(
                     )
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Dimens.buttonRadius),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Primary,
                     unfocusedBorderColor = Border,
@@ -158,7 +157,7 @@ fun LoginScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(Dimens.textFieldHeight)
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -205,7 +204,7 @@ fun LoginScreen(
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Dimens.buttonRadius),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Primary,
                     unfocusedBorderColor = Border,
@@ -216,21 +215,21 @@ fun LoginScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(Dimens.textFieldHeight)
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
             Button(
                 onClick = { onLoginClick(email, password) },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Dimens.buttonRadius),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Primary,
                     contentColor = Color.White
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(Dimens.buttonHeight)
             ) {
                 Text(
                     text = "Login",
