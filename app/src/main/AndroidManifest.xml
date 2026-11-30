@@ -35,6 +35,11 @@
         <activity
             android:name=".view.HomePageActivity"
             android:exported="true"
+<<<<<<< HEAD
+            android:label="Camera Permission"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize">
+=======
             android:label="@string/title_activity_home_page"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize">
@@ -76,8 +81,10 @@
             android:exported="true"
             android:label="@string/title_activity_camera_permission"
             android:theme="@style/Theme.Page2Voice">
+>>>>>>> 777b1c29f390d6326f6004d9659a8e0e5e34acb5
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
