@@ -1,0 +1,421 @@
+package com.example.page2voice.view
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.page2voice.ui.theme.Border
+import com.example.page2voice.ui.theme.MainText
+import com.example.page2voice.ui.theme.Page2VoiceTheme
+import com.example.page2voice.ui.theme.Primary
+import com.example.page2voice.ui.theme.SecondaryText
+
+class SelectLanguageActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            Page2VoiceTheme {
+                SelectLanguageBody(
+                    onBackClick = { finish() }
+                )
+            }
+        }
+    }
+}
+
+private enum class RecognitionLanguage {
+    English,
+    Nepali
+}
+
+@Composable
+fun SelectLanguageBody(
+    onBackClick: () -> Unit = {},
+    onExtractTextClick: (String) -> Unit = {}
+) {
+    var selectedLanguage by remember { mutableStateOf(RecognitionLanguage.English) }
+    val screenBackground = Color(0xFFF8F8FF)
+
+    Scaffold(
+        containerColor = screenBackground,
+        topBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Go back",
+                        tint = Primary
+                    )
+                }
+                Text(
+                    text = "Select Language",
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                    color = MainText,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 23.sp
+                )
+                IconButton(onClick = {}) {
+                    Icon(
+                        imageVector = Icons.Default.HelpOutline,
+                        contentDescription = "Help",
+                        tint = Primary
+                    )
+                }
+            }
+        },
+        bottomBar = {
+            Surface(color = Color.White, tonalElevation = 2.dp) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedButton(
+                        modifier = Modifier.weight(1f).height(54.dp),
+                        onClick = onBackClick,
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text("Back", color = Primary, fontSize = 16.sp)
+                    }
+                    Button(
+                        modifier = Modifier.weight(2.7f).height(54.dp),
+                        onClick = {
+                            onExtractTextClick(selectedLanguage.displayName())
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Primary),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text("Extract Text", fontSize = 16.sp)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Icon(
+                            imageVector = Icons.Default.ArrowForward,
+                            contentDescription = null
+                        )
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "Choose the language of your document.",
+                color = SecondaryText,
+                style = MaterialTheme.typography.bodyLarge
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Document Summary",
+                    color = MainText,
+                    style = MaterialTheme.typography.titleLarge
+                )
+                DocumentSummaryCard()
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "AVAILABLE RECOGNITION MODELS",
+                        color = MainText,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 12.sp
+                    )
+                    Text(
+                        text = "Single selection",
+                        color = SecondaryText,
+                        fontSize = 12.sp
+                    )
+                }
+
+                LanguageOptionCard(
+                    title = "English",
+                    detail = "English (Latin script) • High accuracy",
+                    selected = selectedLanguage == RecognitionLanguage.English,
+                    onSelect = { selectedLanguage = RecognitionLanguage.English }
+                )
+                LanguageOptionCard(
+                    title = "नेपाली (Nepali)",
+                    detail = "Nepali (Devanagari) • Native OCR",
+                    badge = "Devanagari script",
+                    selected = selectedLanguage == RecognitionLanguage.Nepali,
+                    onSelect = { selectedLanguage = RecognitionLanguage.Nepali }
+                )
+            }
+
+            InformationCard(
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.TextFields,
+                        contentDescription = null,
+                        tint = Primary
+                    )
+                },
+                text = "Your selected language will be used to extract text and structure reading paragraphs from your document."
+            )
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F0FB)),
+                border = BorderStroke(1.dp, Color(0xFFE7E5F4))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = SecondaryText,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Mixed or unsupported scripts cannot be processed currently.",
+                        color = SecondaryText,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+    }
+}
+
+@Composable
+private fun DocumentSummaryCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, Border)
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                modifier = Modifier.size(56.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFFF1F0FB),
+                border = BorderStroke(1.dp, Border)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Description,
+                    contentDescription = "Scanned document",
+                    tint = Primary,
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "My Scanned Document",
+                    color = MainText,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 19.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Total pages: 3 pages • File type: Scanned Document",
+                    color = SecondaryText,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = "Document selected",
+                tint = Color(0xFF00645D),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguageOptionCard(
+    title: String,
+    detail: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    badge: String? = null
+) {
+    val cardColor = if (selected) Color(0xFFF5F6FF) else Color.White
+    val outlineColor = if (selected) Primary else Border
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onSelect),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = cardColor),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, outlineColor)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(
+                selected = selected,
+                onClick = onSelect,
+                modifier = Modifier.size(42.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = title,
+                        modifier = Modifier.weight(1f),
+                        color = MainText,
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp
+                    )
+                    if (badge != null) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color(0xFFE3EAFE)
+                        ) {
+                            Text(
+                                text = badge,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                color = MainText,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = detail,
+                    color = SecondaryText,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun InformationCard(
+    icon: @Composable () -> Unit,
+    text: String
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F6FF)),
+        border = BorderStroke(1.dp, Border)
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                modifier = Modifier.size(42.dp),
+                shape = RoundedCornerShape(10.dp),
+                color = Color.White,
+                border = BorderStroke(1.dp, Border)
+            ) {
+                icon()
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = text,
+                color = SecondaryText,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+private fun RecognitionLanguage.displayName(): String = when (this) {
+    RecognitionLanguage.English -> "English"
+    RecognitionLanguage.Nepali -> "Nepali"
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SelectLanguageBodyPreview() {
+    Page2VoiceTheme {
+        SelectLanguageBody()
+    }
+}
