@@ -46,7 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,6 +58,13 @@ import com.example.page2voice.ui.theme.MainText
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.ui.theme.Primary
 import com.example.page2voice.ui.theme.SecondaryText
+import com.example.page2voice.ui.theme.SelectLanguageBackground
+import com.example.page2voice.ui.theme.SelectLanguageBadgeBackground
+import com.example.page2voice.ui.theme.SelectLanguageCardSelected
+import com.example.page2voice.ui.theme.SelectLanguageCheckmark
+import com.example.page2voice.ui.theme.SelectLanguageMutedCardBackground
+import com.example.page2voice.ui.theme.SelectLanguageMutedCardBorder
+import com.example.page2voice.ui.theme.SelectLanguageWhite
 
 class SelectLanguageActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,10 +91,9 @@ fun SelectLanguageBody(
     onExtractTextClick: (String) -> Unit = {}
 ) {
     var selectedLanguage by remember { mutableStateOf(RecognitionLanguage.English) }
-    val screenBackground = Color(0xFFF8F8FF)
 
     Scaffold(
-        containerColor = screenBackground,
+        containerColor = SelectLanguageBackground,
         topBar = {
             Row(
                 modifier = Modifier
@@ -122,7 +127,7 @@ fun SelectLanguageBody(
             }
         },
         bottomBar = {
-            Surface(color = Color.White, tonalElevation = 2.dp) {
+            Surface(color = SelectLanguageWhite, tonalElevation = 2.dp) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -227,8 +232,8 @@ fun SelectLanguageBody(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F0FB)),
-                border = BorderStroke(1.dp, Color(0xFFE7E5F4))
+                colors = CardDefaults.cardColors(containerColor = SelectLanguageMutedCardBackground),
+                border = BorderStroke(1.dp, SelectLanguageMutedCardBorder)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -258,7 +263,7 @@ private fun DocumentSummaryCard() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = SelectLanguageWhite),
         border = BorderStroke(1.dp, Border)
     ) {
         Row(
@@ -268,7 +273,7 @@ private fun DocumentSummaryCard() {
             Surface(
                 modifier = Modifier.size(56.dp),
                 shape = RoundedCornerShape(12.dp),
-                color = Color(0xFFF1F0FB),
+                color = SelectLanguageMutedCardBackground,
                 border = BorderStroke(1.dp, Border)
             ) {
                 Icon(
@@ -300,7 +305,7 @@ private fun DocumentSummaryCard() {
             Icon(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = "Document selected",
-                tint = Color(0xFF00645D),
+                tint = SelectLanguageCheckmark,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -315,7 +320,7 @@ private fun LanguageOptionCard(
     onSelect: () -> Unit,
     badge: String? = null
 ) {
-    val cardColor = if (selected) Color(0xFFF5F6FF) else Color.White
+    val cardColor = if (selected) SelectLanguageCardSelected else SelectLanguageWhite
     val outlineColor = if (selected) Primary else Border
 
     Card(
@@ -352,7 +357,7 @@ private fun LanguageOptionCard(
                     if (badge != null) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = Color(0xFFE3EAFE)
+                            color = SelectLanguageBadgeBackground
                         ) {
                             Text(
                                 text = badge,
@@ -382,7 +387,7 @@ private fun InformationCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F6FF)),
+        colors = CardDefaults.cardColors(containerColor = SelectLanguageCardSelected),
         border = BorderStroke(1.dp, Border)
     ) {
         Row(
@@ -392,7 +397,7 @@ private fun InformationCard(
             Surface(
                 modifier = Modifier.size(42.dp),
                 shape = RoundedCornerShape(10.dp),
-                color = Color.White,
+                color = SelectLanguageWhite,
                 border = BorderStroke(1.dp, Border)
             ) {
                 icon()

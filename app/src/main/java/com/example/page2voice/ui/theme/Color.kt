@@ -49,3 +49,14 @@ val LibrarySecondaryText = SecondaryText
 val LibraryMutedText = Color(0xFF94A3B8)
 val LibraryBorder = Border
 val LibraryCover = Color(0xFFEAEFF8)
+
+// Select Language Screen Colors
+val SelectLanguageBackground = Color(0xFFF8F8FF)
+val SelectLanguageMutedCardBackground = Color(0xFFF1F0FB)
+val SelectLanguageMutedCardBorder = Color(0xFFE7E5F4)
+val SelectLanguageCheckmark = Color(0xFF00645D)
+val SelectLanguageCardSelected = Color(0xFFF5F6FF)
+val SelectLanguageBadgeBackground = Color(0xFFE3EAFE)
+val SelectLanguageWhite = Color(0xFFFFFFFF)
+
+
