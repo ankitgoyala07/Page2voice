@@ -9,4 +9,5 @@
     <string name="title_activity_select_language">SelectLanguageActivity</string>
     <string name="title_activity_main">MainActivity</string>
     <string name="title_activity_camera_permission1">CameraPermissionActivity1</string>
+    <string name="title_activity_listening_history">ListeningHistoryActivity</string>
 </resources>

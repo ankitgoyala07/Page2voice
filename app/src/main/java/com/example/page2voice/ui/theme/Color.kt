@@ -59,4 +59,16 @@ val SelectLanguageCardSelected = Color(0xFFF5F6FF)
 val SelectLanguageBadgeBackground = Color(0xFFE3EAFE)
 val SelectLanguageWhite = Color(0xFFFFFFFF)
 
-
+// Listening History Screen Colors
+val ListeningHistoryBackground = Color(0xFFF8F8FF)
+val ListeningHistoryPrimary = Color(0xFF392BA8)
+val ListeningHistoryPrimaryDark = Color(0xFF1A0F8C)
+val ListeningHistoryOverview = Color(0xFFF0F2FE)
+val ListeningHistorySurface = Color(0xFFFFFFFF)
+val ListeningHistoryText = Color(0xFF111B30)
+val ListeningHistorySecondaryText = Color(0xFF5D6070)
+val ListeningHistoryBorder = Color(0xFFE8E9F2)
+val ListeningHistoryTeal = Color(0xFF2CC3B2)
+val ListeningHistoryProgressTrack = Color(0xFFE5EBFF)
+val ListeningHistorySoftPurple = Color(0xFFE3E0FF)
+val ListeningHistoryCoverBackground = Color(0xFFE9EEF3)

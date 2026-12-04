@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
     <uses-permission android:name="android.permission.CAMERA" />
 
     <uses-feature
@@ -15,7 +16,6 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Page2Voice">
-
         <activity
             android:name=".view.LoginActivity"
             android:exported="true"
@@ -24,50 +24,70 @@
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <activity
             android:name=".view.HomePageActivity"
             android:exported="true"
             android:label="@string/title_activity_home_page"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".view.SignUpActivity"
             android:exported="true"
             android:label="@string/title_activity_sign_up"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".view.ForgetPasswordActivity"
             android:exported="true"
             android:label="@string/title_activity_forget_password"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".view.CameraPermissionActivity"
             android:exported="true"
             android:label="@string/title_activity_camera_permission"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".view.MyLibraryActivity"
             android:exported="true"
             android:label="@string/title_activity_my_library"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".view.SelectLanguageActivity"
             android:exported="true"
             android:label="@string/title_activity_select_language"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.ListeningHistoryActivity"
+            android:exported="true"
+            android:label="@string/title_activity_listening_history"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".view.MainActivity"
+            android:exported="true"
+            android:label="@string/title_activity_main"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
+
 </manifest>
