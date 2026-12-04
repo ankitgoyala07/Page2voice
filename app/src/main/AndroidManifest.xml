@@ -18,7 +18,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Page2Voice">
 
-        <!-- Login Screen -->
         <activity
             android:name=".view.LoginActivity"
             android:exported="true"
@@ -31,15 +30,9 @@
             </intent-filter>
         </activity>
 
-        <!-- Home Page Screen -->
         <activity
             android:name=".view.HomePageActivity"
             android:exported="true"
-<<<<<<< HEAD
-            android:label="Camera Permission"
-            android:theme="@style/Theme.Page2Voice"
-            android:windowSoftInputMode="adjustResize">
-=======
             android:label="@string/title_activity_home_page"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize">
@@ -49,7 +42,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Sign Up Screen -->
         <activity
             android:name=".view.SignUpActivity"
             android:exported="true"
@@ -62,7 +54,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Forgot Password Screen -->
         <activity
             android:name=".view.ForgetPasswordActivity"
             android:exported="true"
@@ -75,27 +66,56 @@
             </intent-filter>
         </activity>
 
-        <!-- Camera Permission Screen -->
         <activity
             android:name=".view.CameraPermissionActivity"
             android:exported="true"
             android:label="@string/title_activity_camera_permission"
             android:theme="@style/Theme.Page2Voice">
->>>>>>> 777b1c29f390d6326f6004d9659a8e0e5e34acb5
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- My Library Screen -->
         <activity
             android:name=".view.MyLibraryActivity"
             android:exported="true"
             android:label="@string/title_activity_my_library"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".view.OcrProcessingActivity"
+            android:exported="true"
+            android:label="@string/title_activity_ocr_processing"
+            android:theme="@style/Theme.Page2Voice">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".view.OcrFailedActivity"
+            android:exported="true"
+            android:label="@string/title_activity_ocr_failed"
+            android:theme="@style/Theme.Page2Voice">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".view.OcrSuccessActivity"
+            android:exported="true"
+            android:label="@string/title_activity_ocr_success"
+            android:theme="@style/Theme.Page2Voice">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

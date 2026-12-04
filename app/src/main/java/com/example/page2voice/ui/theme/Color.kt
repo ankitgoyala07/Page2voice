@@ -49,3 +49,10 @@ val LibrarySecondaryText = SecondaryText
 val LibraryMutedText = Color(0xFF94A3B8)
 val LibraryBorder = Border
 val LibraryCover = Color(0xFFEAEFF8)
+
+// OCR screens
+val OcrBackground = Color(0xFFF8F9FF)
+val OcrSoftPurple = Color(0xFFEEEDFF)
+val OcrSoftBlue = Color(0xFFE8EEFF)
+val OcrSuccessDark = Color(0xFF005B4F)
+val OcrErrorSoft = Color(0xFFFFE0DE)

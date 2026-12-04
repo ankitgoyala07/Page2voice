@@ -1,15 +1,12 @@
 <resources>
     <string name="app_name">Page2Voice</string>
-<<<<<<< HEAD
-    <string name="title_activity_login">LoginActivity</string>
-    <string name="title_activity_camera_permission">CameraPermissionActivity</string>
-</resources>
-=======
     <string name="title_activity_login">P2V - Login</string>
     <string name="title_activity_home_page">P2V - Home Page</string>
     <string name="title_activity_sign_up">P2V - Sign Up</string>
     <string name="title_activity_forget_password">P2V - Forgot Password</string>
     <string name="title_activity_camera_permission">P2V - Camera Permission</string>
     <string name="title_activity_my_library">P2V - My Library</string>
+    <string name="title_activity_ocr_processing">P2V - OCR Processing</string>
+    <string name="title_activity_ocr_failed">P2V - OCR Failed</string>
+    <string name="title_activity_ocr_success">P2V - OCR Success</string>
 </resources>
->>>>>>> 777b1c29f390d6326f6004d9659a8e0e5e34acb5
