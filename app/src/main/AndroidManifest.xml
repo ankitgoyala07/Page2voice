@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.CAMERA" />
 
@@ -18,10 +17,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Page2Voice">
 
-<<<<<<< HEAD
-=======
-        <!-- Login Screen (Entry Point / Launcher) -->
->>>>>>> origin/Ankit
+        <!-- Login Screen: Main Launcher -->
         <activity
             android:name=".view.LoginActivity"
             android:exported="true"
@@ -36,11 +32,7 @@
 
         <activity
             android:name=".view.HomePageActivity"
-<<<<<<< HEAD
-            android:exported="true"
-=======
             android:exported="false"
->>>>>>> origin/Ankit
             android:label="@string/title_activity_home_page"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
@@ -63,16 +55,8 @@
             android:name=".view.CameraPermissionActivity"
             android:exported="false"
             android:label="@string/title_activity_camera_permission"
-<<<<<<< HEAD
-            android:theme="@style/Theme.Page2Voice">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-=======
-            android:theme="@style/Theme.Page2Voice" />
->>>>>>> origin/Ankit
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".view.MyLibraryActivity"
@@ -83,36 +67,42 @@
 
         <activity
             android:name=".view.OcrProcessingActivity"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/title_activity_ocr_processing"
-            android:theme="@style/Theme.Page2Voice">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:theme="@style/Theme.Page2Voice" />
 
         <activity
             android:name=".view.OcrFailedActivity"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/title_activity_ocr_failed"
-            android:theme="@style/Theme.Page2Voice">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:theme="@style/Theme.Page2Voice" />
 
         <activity
             android:name=".view.OcrSuccessActivity"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/title_activity_ocr_success"
-            android:theme="@style/Theme.Page2Voice">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:theme="@style/Theme.Page2Voice" />
+
+        <activity
+            android:name=".view.SelectLanguageActivity"
+            android:exported="false"
+            android:label="@string/title_activity_select_language"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".view.ListeningHistoryActivity"
+            android:exported="false"
+            android:label="@string/title_activity_listening_history"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".view.MainActivity"
+            android:exported="false"
+            android:label="@string/title_activity_main"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
 
     </application>
 
