@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Page2Voice</string>
+<<<<<<< HEAD
     <string name="title_activity_login">P2V - Login</string>
     <string name="title_activity_home_page">P2V - Home Page</string>
     <string name="title_activity_sign_up">P2V - Sign Up</string>
@@ -9,4 +10,12 @@
     <string name="title_activity_ocr_processing">P2V - OCR Processing</string>
     <string name="title_activity_ocr_failed">P2V - OCR Failed</string>
     <string name="title_activity_ocr_success">P2V - OCR Success</string>
+=======
+    <string name="title_activity_login">Login</string>
+    <string name="title_activity_home_page">Home Page</string>
+    <string name="title_activity_sign_up">Sign Up</string>
+    <string name="title_activity_forget_password">Forgot Password</string>
+    <string name="title_activity_camera_permission">Camera Permission</string>
+    <string name="title_activity_my_library">My Library</string>
+>>>>>>> origin/Ankit
 </resources>
