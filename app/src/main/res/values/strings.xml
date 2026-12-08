@@ -6,4 +6,5 @@
     <string name="title_activity_forget_password">Forgot Password</string>
     <string name="title_activity_camera_permission">Camera Permission</string>
     <string name="title_activity_my_library">My Library</string>
+    <string name="title_activity_notes">NotesActivity</string>
 </resources>

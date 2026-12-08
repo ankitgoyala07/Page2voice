@@ -1,5 +1,4 @@
 package com.example.page2voice.view
-
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
