@@ -49,3 +49,33 @@ val LibrarySecondaryText = SecondaryText
 val LibraryMutedText = Color(0xFF94A3B8)
 val LibraryBorder = Border
 val LibraryCover = Color(0xFFEAEFF8)
+
+// OCR Screen Colors
+val OcrBackground = Color(0xFFF8F9FF)
+val OcrSoftPurple = Color(0xFFEEEDFF)
+val OcrSoftBlue = Color(0xFFE8EEFF)
+val OcrSuccessDark = Color(0xFF005B4F)
+val OcrErrorSoft = Color(0xFFFFE0DE)
+
+// Select Language Screen Colors
+val SelectLanguageBackground = Color(0xFFF8F8FF)
+val SelectLanguageMutedCardBackground = Color(0xFFF1F0FB)
+val SelectLanguageMutedCardBorder = Color(0xFFE7E5F4)
+val SelectLanguageCheckmark = Color(0xFF00645D)
+val SelectLanguageCardSelected = Color(0xFFF5F6FF)
+val SelectLanguageBadgeBackground = Color(0xFFE3EAFE)
+val SelectLanguageWhite = Color(0xFFFFFFFF)
+
+// Listening History Screen Colors
+val ListeningHistoryBackground = Color(0xFFF8F8FF)
+val ListeningHistoryPrimary = Color(0xFF392BA8)
+val ListeningHistoryPrimaryDark = Color(0xFF1A0F8C)
+val ListeningHistoryOverview = Color(0xFFF0F2FE)
+val ListeningHistorySurface = Color(0xFFFFFFFF)
+val ListeningHistoryText = Color(0xFF111B30)
+val ListeningHistorySecondaryText = Color(0xFF5D6070)
+val ListeningHistoryBorder = Color(0xFFE8E9F2)
+val ListeningHistoryTeal = Color(0xFF2CC3B2)
+val ListeningHistoryProgressTrack = Color(0xFFE5EBFF)
+val ListeningHistorySoftPurple = Color(0xFFE3E0FF)
+val ListeningHistoryCoverBackground = Color(0xFFE9EEF3)

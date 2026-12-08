@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.CAMERA" />
 
@@ -18,7 +17,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Page2Voice">
 
-        <!-- Login Screen (Entry Point / Launcher) -->
+        <!-- Login Screen: Main Launcher -->
         <activity
             android:name=".view.LoginActivity"
             android:exported="true"
@@ -27,12 +26,10 @@
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- Home Page Screen -->
         <activity
             android:name=".view.HomePageActivity"
             android:exported="false"
@@ -40,7 +37,6 @@
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Sign Up Screen -->
         <activity
             android:name=".view.SignUpActivity"
             android:exported="false"
@@ -48,7 +44,6 @@
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Forgot Password Screen -->
         <activity
             android:name=".view.ForgetPasswordActivity"
             android:exported="false"
@@ -56,26 +51,59 @@
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Camera Permission Screen -->
         <activity
             android:name=".view.CameraPermissionActivity"
             android:exported="false"
             android:label="@string/title_activity_camera_permission"
-            android:theme="@style/Theme.Page2Voice" />
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
 
-        <!-- My Library Screen -->
         <activity
             android:name=".view.MyLibraryActivity"
             android:exported="false"
             android:label="@string/title_activity_my_library"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
+
         <activity
-            android:name=".view.NotesActivity"
+            android:name=".view.OcrProcessingActivity"
             android:exported="false"
-            android:label="@string/title_activity_notes"
+            android:label="@string/title_activity_ocr_processing"
+            android:theme="@style/Theme.Page2Voice" />
+
+        <activity
+            android:name=".view.OcrFailedActivity"
+            android:exported="false"
+            android:label="@string/title_activity_ocr_failed"
+            android:theme="@style/Theme.Page2Voice" />
+
+        <activity
+            android:name=".view.OcrSuccessActivity"
+            android:exported="false"
+            android:label="@string/title_activity_ocr_success"
+            android:theme="@style/Theme.Page2Voice" />
+
+        <activity
+            android:name=".view.SelectLanguageActivity"
+            android:exported="false"
+            android:label="@string/title_activity_select_language"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".view.ListeningHistoryActivity"
+            android:exported="false"
+            android:label="@string/title_activity_listening_history"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".view.MainActivity"
+            android:exported="false"
+            android:label="@string/title_activity_main"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>
