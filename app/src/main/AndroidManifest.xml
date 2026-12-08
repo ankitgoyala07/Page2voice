@@ -122,6 +122,22 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".view.AiStudyToolsActivity"
+            android:exported="true"
+            android:label="@string/title_activity_ai_study_tools"
+            android:theme="@style/Theme.Page2Voice">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".view.AiSummaryResultActivity"
+            android:exported="true"
+            android:label="@string/title_activity_ai_summary_result"
+            android:theme="@style/Theme.Page2Voice">
+        </activity>
     </application>
 
 </manifest>

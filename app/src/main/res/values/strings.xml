@@ -9,4 +9,6 @@
     <string name="title_activity_ocr_processing">P2V - OCR Processing</string>
     <string name="title_activity_ocr_failed">P2V - OCR Failed</string>
     <string name="title_activity_ocr_success">P2V - OCR Success</string>
+    <string name="title_activity_ai_study_tools">P2V - AI Study Tools</string>
+    <string name="title_activity_ai_summary_result">P2V - AI Summary Result</string>
 </resources>
