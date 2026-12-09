@@ -5,12 +5,13 @@
     <string name="title_activity_sign_up">P2V - Sign Up</string>
     <string name="title_activity_forget_password">P2V - Forgot Password</string>
     <string name="title_activity_camera_permission">P2V - Camera Permission</string>
+    <string name="title_activity_scan_document">P2V - Scan Document</string>
+    <string name="title_activity_review_scanned_pages">P2V - Preview Scanned Pages</string>
+    <string name="title_activity_settings">P2V - Settings</string>
     <string name="title_activity_my_library">P2V - My Library</string>
     <string name="title_activity_ocr_processing">P2V - OCR Processing</string>
     <string name="title_activity_ocr_failed">P2V - OCR Failed</string>
     <string name="title_activity_ocr_success">P2V - OCR Success</string>
-    <string name="title_activity_select_language">SelectLanguageActivity</string>
-    <string name="title_activity_main">MainActivity</string>
-    <string name="title_activity_camera_permission1">CameraPermissionActivity1</string>
-    <string name="title_activity_listening_history">ListeningHistoryActivity</string>
+    <string name="title_activity_select_language">P2V - Select Language</string>
+    <string name="title_activity_listening_history">P2V - Listening History</string>
 </resources>

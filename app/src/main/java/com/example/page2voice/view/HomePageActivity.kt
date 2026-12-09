@@ -1,6 +1,11 @@
 package com.example.page2voice.view
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
+import androidx.core.content.ContextCompat
+import com.example.page2voice.model.AppSettingsStore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
@@ -77,6 +82,7 @@ class HomePageActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        AppSettingsStore.load(this)
         setContent {
             Page2VoiceTheme {
                 HomepageBody()
@@ -132,7 +138,9 @@ fun HomepageBody() {
                     IconButton(onClick = {}) {
                         Icon(Icons.Default.Notifications, contentDescription = "Notification")
                     }
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = {
+                        activity?.startActivity(Intent(activity, SettingsActivity::class.java))
+                    }) {
                         Icon(Icons.Default.Settings, contentDescription = "Settings")
                     }
                 }
@@ -162,6 +170,21 @@ fun HomepageBody() {
             when (selectedIndex) {
                 0 -> Home(
                     documents = documents,
+                    userFirstName = AppSettingsStore.state.fullName.trim().substringBefore(" ").ifEmpty { "Manish" },
+                    onScanClick = {
+                        activity?.let { act ->
+                            val hasCamera = ContextCompat.checkSelfPermission(
+                                act,
+                                Manifest.permission.CAMERA
+                            ) == PackageManager.PERMISSION_GRANTED
+                            val target = if (hasCamera) {
+                                ScanDocumentActivity::class.java
+                            } else {
+                                CameraPermissionActivity::class.java
+                            }
+                            act.startActivity(Intent(act, target))
+                        }
+                    },
                     onDocumentClick = { document ->
                         viewModel.togglePlayPause(document)
                     }
@@ -177,6 +200,8 @@ fun HomepageBody() {
 @Composable
 fun Home(
     documents: List<DocumentCard> = emptyList(),
+    userFirstName: String = "Manish",
+    onScanClick: () -> Unit = {},
     onDocumentClick: (DocumentCard) -> Unit = {}
 ) {
     Column(
@@ -206,7 +231,7 @@ fun Home(
         Spacer(modifier = Modifier.height(Dimens.sm))
 
         Text(
-            text = "Welcome back, Manish",
+            text = "Welcome back, $userFirstName",
             style = MaterialTheme.typography.displayLarge,
             color = MainText
         )
@@ -222,9 +247,7 @@ fun Home(
         Spacer(modifier = Modifier.height(Dimens.lg))
 
         ActionSection(
-            onScanClick = {
-                // Open Camera Scanner
-            },
+            onScanClick = onScanClick,
             onUploadClick = {
                 // Open PDF Picker
             }
