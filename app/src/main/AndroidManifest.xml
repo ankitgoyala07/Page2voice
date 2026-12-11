@@ -71,6 +71,12 @@
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".view.DocumentReaderActivity"
+            android:exported="false"
+            android:label="@string/title_activity_document_reader"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".view.PaperQuestionsActivity"
             android:exported="false"
             android:label="@string/title_activity_paper_questions"

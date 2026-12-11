@@ -11,4 +11,5 @@
     <string name="title_activity_camera_permission1">CameraPermissionActivity1</string>
     <string name="title_activity_listening_history">ListeningHistoryActivity</string>
     <string name="title_activity_paper_questions">PaperQuestionsActivity</string>
+    <string name="title_activity_document_reader">Document Reader</string>
 </resources>
