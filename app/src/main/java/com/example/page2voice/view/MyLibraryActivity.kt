@@ -1,6 +1,10 @@
 package com.example.page2voice.view
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
+import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
@@ -131,7 +135,9 @@ fun MyLibraryBody() {
                     IconButton(onClick = {}) {
                         Icon(Icons.Default.Notifications, contentDescription = "Notification")
                     }
-                    IconButton(onClick = {}) {
+                    IconButton(onClick = {
+                        activity?.startActivity(Intent(activity, SettingsActivity::class.java))
+                    }) {
                         Icon(Icons.Default.Settings, contentDescription = "Settings")
                     }
                 }
@@ -247,7 +253,20 @@ fun MyLibraryBody() {
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Button(
-                    onClick = {},
+                    onClick = {
+                        activity?.let { act ->
+                            val hasCamera = ContextCompat.checkSelfPermission(
+                                act,
+                                Manifest.permission.CAMERA
+                            ) == PackageManager.PERMISSION_GRANTED
+                            val target = if (hasCamera) {
+                                ScanDocumentActivity::class.java
+                            } else {
+                                CameraPermissionActivity::class.java
+                            }
+                            act.startActivity(Intent(act, target))
+                        }
+                    },
                     modifier = Modifier
                         .weight(1f)
                         .height(Dimens.buttonHeight),

@@ -59,6 +59,27 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".view.ScanDocumentActivity"
+            android:exported="false"
+            android:label="@string/title_activity_scan_document"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".view.ReviewScannedPagesActivity"
+            android:exported="false"
+            android:label="@string/title_activity_review_scanned_pages"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".view.SettingsActivity"
+            android:exported="false"
+            android:label="@string/title_activity_settings"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".view.MyLibraryActivity"
             android:exported="false"
             android:label="@string/title_activity_my_library"

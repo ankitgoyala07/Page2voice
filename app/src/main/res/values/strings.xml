@@ -5,6 +5,9 @@
     <string name="title_activity_sign_up">P2V - Sign Up</string>
     <string name="title_activity_forget_password">P2V - Forgot Password</string>
     <string name="title_activity_camera_permission">P2V - Camera Permission</string>
+    <string name="title_activity_scan_document">P2V - Scan Document</string>
+    <string name="title_activity_review_scanned_pages">P2V - Preview Scanned Pages</string>
+    <string name="title_activity_settings">P2V - Settings</string>
     <string name="title_activity_my_library">P2V - My Library</string>
     <string name="title_activity_ocr_processing">P2V - OCR Processing</string>
     <string name="title_activity_ocr_failed">P2V - OCR Failed</string>

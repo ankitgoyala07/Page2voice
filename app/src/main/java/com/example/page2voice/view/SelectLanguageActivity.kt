@@ -1,6 +1,8 @@
 package com.example.page2voice.view
 
+import android.content.Intent
 import android.os.Bundle
+import com.example.page2voice.model.ScanSessionStore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -72,8 +74,13 @@ class SelectLanguageActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Page2VoiceTheme {
+                val scannedCount = ScanSessionStore.pages.size.takeIf { it > 0 } ?: 3
                 SelectLanguageBody(
-                    onBackClick = { finish() }
+                    pageCount = scannedCount,
+                    onBackClick = { finish() },
+                    onExtractTextClick = {
+                        startActivity(Intent(this, OcrProcessingActivity::class.java))
+                    }
                 )
             }
         }
@@ -87,6 +94,7 @@ private enum class RecognitionLanguage {
 
 @Composable
 fun SelectLanguageBody(
+    pageCount: Int = 3,
     onBackClick: () -> Unit = {},
     onExtractTextClick: (String) -> Unit = {}
 ) {
@@ -181,7 +189,7 @@ fun SelectLanguageBody(
                     color = MainText,
                     style = MaterialTheme.typography.titleLarge
                 )
-                DocumentSummaryCard()
+                DocumentSummaryCard(pageCount = pageCount)
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -259,7 +267,7 @@ fun SelectLanguageBody(
 }
 
 @Composable
-private fun DocumentSummaryCard() {
+private fun DocumentSummaryCard(pageCount: Int = 3) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -296,7 +304,7 @@ private fun DocumentSummaryCard() {
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Total pages: 3 pages • File type: Scanned Document",
+                    text = "Total pages: $pageCount ${if (pageCount == 1) "page" else "pages"} • File type: Scanned Document",
                     color = SecondaryText,
                     style = MaterialTheme.typography.bodySmall
                 )
