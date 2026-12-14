@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "641574775242",
+    "firebase_url": "https://page2voice-d55af-default-rtdb.firebaseio.com",
+    "project_id": "page2voice-d55af",
+    "storage_bucket": "page2voice-d55af.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:641574775242:android:3be944d5a1c404fc948733",
+        "android_client_info": {
+          "package_name": "com.example.page2voice"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCdzi_dKicIccK9143pHoUKUxdnLz6p5cU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

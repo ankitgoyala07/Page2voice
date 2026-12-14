@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.page2voice.R
+import com.example.page2voice.model.ScanSessionStore
 import com.example.page2voice.ui.theme.*
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 
@@ -97,15 +98,26 @@ private fun ScanDocumentScreen(onBack: () -> Unit) {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         permissionGranted = granted
-        if (granted) cameraCapture.launch(null)
-        else {
+        if (granted) {
+            context.startActivity(Intent(context, ScanDocumentActivity::class.java))
+            activity?.finish()
+        } else {
             permanentlyDenied = activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) != true
             showPermissionDialog = true
         }
     }
     val galleryPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
-    ) { _: Uri? -> }
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val page = ScanSessionStore.copyUriAsPage(context, uri)
+            if (page != null) {
+                ScanSessionStore.addPage(page)
+                context.startActivity(Intent(context, ReviewScannedPagesActivity::class.java))
+                activity?.finish()
+            }
+        }
+    }
 
     if (showPermissionDialog) {
         AlertDialog(
@@ -249,8 +261,12 @@ private fun ScanDocumentScreen(onBack: () -> Unit) {
 
             Button(
                 onClick = {
-                    if (permissionGranted) cameraCapture.launch(null)
-                    else cameraPermission.launch(Manifest.permission.CAMERA)
+                    if (permissionGranted) {
+                        context.startActivity(Intent(context, ScanDocumentActivity::class.java))
+                        activity?.finish()
+                    } else {
+                        cameraPermission.launch(Manifest.permission.CAMERA)
+                    }
                 },
                 modifier = Modifier.fillMaxWidth().height(44.dp),
                 shape = RoundedCornerShape(12.dp),

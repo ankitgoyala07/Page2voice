@@ -1,8 +1,23 @@
 <resources>
     <string name="app_name">Page2Voice</string>
-    <string name="title_activity_login">LoginActivity</string>
-    <string name="title_activity_home_page">HomePageActivity</string>
-    <string name="title_activity_sign_up">SignUpActivity</string>
-    <string name="title_activity_forget_password">ForgetPasswordActivity</string>
-    <string name="title_activity_camera_permission_acitivity">CameraPErmissionAcitivity</string>
+    <string name="title_activity_login">P2V - Login</string>
+    <string name="title_activity_home_page">P2V - Home Page</string>
+    <string name="title_activity_sign_up">P2V - Sign Up</string>
+    <string name="title_activity_forget_password">P2V - Forgot Password</string>
+    <string name="title_activity_camera_permission">P2V - Camera Permission</string>
+    <string name="title_activity_scan_document">P2V - Scan Document</string>
+    <string name="title_activity_review_scanned_pages">P2V - Preview Scanned Pages</string>
+    <string name="title_activity_settings">P2V - Settings</string>
+    <string name="title_activity_my_library">P2V - My Library</string>
+    <string name="title_activity_ocr_processing">P2V - OCR Processing</string>
+    <string name="title_activity_ocr_failed">P2V - OCR Failed</string>
+    <string name="title_activity_ocr_success">P2V - OCR Success</string>
+    <string name="title_activity_select_language">P2V - Select Language</string>
+    <string name="title_activity_listening_history">P2V - Listening History</string>
+    <string name="title_activity_ai_study_tools">P2V - AI Study Tools</string>
+    <string name="title_activity_ai_summary_result">P2V - AI Summary Result</string>
+    <string name="title_activity_statistic">P2V - Listening Statistics</string>
+    <string name="title_activity_notes">P2V - Notes</string>
+    <string name="title_activity_document_reader">P2V - Document Reader</string>
+    <string name="title_activity_paper_questions">P2V - Practice Questions</string>
 </resources>
