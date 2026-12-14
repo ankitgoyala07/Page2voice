@@ -13,4 +13,6 @@
     <string name="title_activity_listening_history">P2V - Listening History</string>
     <string name="title_activity_ai_study_tools">P2V - AI Study Tools</string>
     <string name="title_activity_ai_summary_result">P2V - AI Summary Result</string>
+    <string name="title_activity_statistic">P2V - Listening Statistics</string>
+    <string name="title_activity_notes">P2V - Notes</string>
 </resources>
