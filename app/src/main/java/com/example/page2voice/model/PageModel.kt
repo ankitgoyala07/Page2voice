@@ -8,4 +8,15 @@ data class PageModel (
     var ocrStatus: String = "PENDING",
     var ocrText: String = "",
     var errorReason: String? = null,
-)
+){
+    fun toMap(): Map<String, Any?>{
+        return mapOf(
+            "pageIndex" to pageIndex,
+            "imagePath" to imagePath,
+            "rotation" to rotation,
+            "ocrStatus" to ocrStatus,
+            "ocrText" to ocrText,
+            "errorReason" to errorReason,
+        )
+    }
+}
