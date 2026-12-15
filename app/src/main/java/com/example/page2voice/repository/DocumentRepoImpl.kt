@@ -98,4 +98,24 @@ class DocumentRepoImpl : DocumentRepo {
                 }
             }
     }
+
+    override fun updateStatus(
+        documentId: String,
+        status: String,
+        callback: (Boolean, String) -> Unit
+    ) {
+        val uid = auth.currentUser?.uid
+        if (uid == null) {
+            callback(false, "User not logged in")
+            return
+        }
+        docRef.child(uid).child(documentId).child("status").setValue(status)
+            .addOnCompleteListener {
+                if (it.isSuccessful) {
+                    callback(true, "Status updated successfully")
+                } else {
+                    callback(false, "${it.exception?.message}")
+                }
+            }
+    }
 }

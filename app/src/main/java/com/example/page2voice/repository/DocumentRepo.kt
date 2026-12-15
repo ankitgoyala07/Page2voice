@@ -18,4 +18,6 @@ interface DocumentRepo {
 
 
     fun updateLanguage(documentId: String, language: String, callback: (Boolean, String) -> Unit)
+
+    fun updateStatus(documentId: String, status: String, callback: (Boolean, String) -> Unit)
 }
