@@ -15,4 +15,7 @@ interface DocumentRepo {
         documentId: String,
         callback: (Boolean, String, List<PageModel>) -> Unit
     )
+
+
+    fun updateLanguage(documentId: String, language: String, callback: (Boolean, String) -> Unit)
 }

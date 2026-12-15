@@ -78,4 +78,24 @@ class DocumentRepoImpl : DocumentRepo {
                 }
             })
     }
+
+    override fun updateLanguage(
+        documentId: String,
+        language: String,
+        callback: (Boolean, String) -> Unit
+    ) {
+        val uid = auth.currentUser?.uid
+        if (uid == null) {
+            callback(false, "User not logged in")
+            return
+        }
+        docRef.child(uid).child(documentId).child("language").setValue(language)
+            .addOnCompleteListener {
+                if (it.isSuccessful) {
+                    callback(true, "Language saved successfully")
+                } else {
+                    callback(false, "${it.exception?.message}")
+                }
+            }
+    }
 }
