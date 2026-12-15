@@ -59,22 +59,21 @@ import androidx.core.content.ContextCompat
 import com.example.page2voice.R
 import com.example.page2voice.model.ScanSessionStore
 import com.example.page2voice.ui.theme.*
-import com.example.page2voice.ui.theme.Page2VoiceTheme
 
 class CameraPermissionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            Page2VoiceTheme() {
-                ScanDocumentScreen(onBack = ::finish)
+            Page2VoiceTheme {
+                CameraPermissionScreen(onBack = ::finish)
             }
         }
     }
 }
 
 @Composable
-private fun ScanDocumentScreen(onBack: () -> Unit) {
+private fun CameraPermissionScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val activity = context as? Activity
     var permissionGranted by remember {
@@ -94,17 +93,19 @@ private fun ScanDocumentScreen(onBack: () -> Unit) {
             context.startActivity(Intent(context, ScanDocumentActivity::class.java))
             activity?.finish()
         } else {
-            permanentlyDenied = activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) != true
+            permanentlyDenied =
+                activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) != true
             showPermissionDialog = true
         }
     }
+
     val galleryPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            val page = ScanSessionStore.copyUriAsPage(context, uri)
-            if (page != null) {
-                ScanSessionStore.addPage(page)
+        ActivityResultContracts.GetMultipleContents()
+    ) { uris: List<Uri> ->
+        if (uris.isNotEmpty()) {
+            uris.mapNotNull { ScanSessionStore.copyUriAsPage(context, it) }
+                .forEach { ScanSessionStore.addPage(it) }
+            if (ScanSessionStore.pages.isNotEmpty()) {
                 context.startActivity(Intent(context, ReviewScannedPagesActivity::class.java))
                 activity?.finish()
             }
@@ -272,8 +273,8 @@ private fun ScanDocumentScreen(onBack: () -> Unit) {
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 740, name = "Camera Permission")
 @Composable
-private fun ScanDocumentScreenPreview() {
-    Page2VoiceTheme() {
-        ScanDocumentScreen(onBack = {})
+private fun CameraPermissionScreenPreview() {
+    Page2VoiceTheme {
+        CameraPermissionScreen(onBack = {})
     }
 }
