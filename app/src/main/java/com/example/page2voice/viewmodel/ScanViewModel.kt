@@ -79,6 +79,11 @@ class ScanViewModel(val repo: DocumentRepo) : ViewModel() {
     fun saveLanguage(documentId: String, language: String, callback: (Boolean, String) -> Unit) {
         repo.updateLanguage(documentId, language, callback)
     }
+
+
+    // Reset one-time events
+    fun onNavigated() { _savedDocumentId.value = null }
+    fun onErrorShown() { _error.value = null }
 }
 
 class ScanViewModelFactory(private val repo: DocumentRepo) : ViewModelProvider.Factory {
