@@ -2,7 +2,7 @@ package com.example.page2voice.view
 
 import android.content.Intent
 import android.os.Bundle
-import com.example.page2voice.model.ScanSessionStore
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -55,6 +55,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.page2voice.model.ScanSessionStore
+import com.example.page2voice.repository.DocumentRepoImpl
 import com.example.page2voice.ui.theme.Border
 import com.example.page2voice.ui.theme.MainText
 import com.example.page2voice.ui.theme.Page2VoiceTheme
@@ -67,19 +70,58 @@ import com.example.page2voice.ui.theme.SelectLanguageCheckmark
 import com.example.page2voice.ui.theme.SelectLanguageMutedCardBackground
 import com.example.page2voice.ui.theme.SelectLanguageMutedCardBorder
 import com.example.page2voice.ui.theme.SelectLanguageWhite
+import com.example.page2voice.viewmodel.ScanViewModel
+import com.example.page2voice.viewmodel.ScanViewModelFactory
 
 class SelectLanguageActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // Sent by ReviewScannedPagesActivity after the document is saved
+        val documentId = intent.getStringExtra("documentId")
+
         setContent {
             Page2VoiceTheme {
+                val vm: ScanViewModel = viewModel(
+                    factory = ScanViewModelFactory(DocumentRepoImpl())
+                )
+                var saving by remember { mutableStateOf(false) }
                 val scannedCount = ScanSessionStore.pages.size.takeIf { it > 0 } ?: 3
+
                 SelectLanguageBody(
                     pageCount = scannedCount,
+                    isSaving = saving,
                     onBackClick = { finish() },
-                    onExtractTextClick = {
-                        startActivity(Intent(this, OcrProcessingActivity::class.java))
+                    onExtractTextClick = { languageCode ->
+                        if (documentId == null) {
+                            Toast.makeText(
+                                this@SelectLanguageActivity,
+                                "Document not saved yet",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            saving = true
+                            vm.saveLanguage(documentId, languageCode) { success, message ->
+                                saving = false
+                                if (success) {
+                                    startActivity(
+                                        Intent(
+                                            this@SelectLanguageActivity,
+                                            OcrProcessingActivity::class.java
+                                        )
+                                            .putExtra("documentId", documentId)
+                                            .putExtra("language", languageCode)
+                                    )
+                                } else {
+                                    Toast.makeText(
+                                        this@SelectLanguageActivity,
+                                        message,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
                     }
                 )
             }
@@ -95,6 +137,7 @@ private enum class RecognitionLanguage {
 @Composable
 fun SelectLanguageBody(
     pageCount: Int = 3,
+    isSaving: Boolean = false,
     onBackClick: () -> Unit = {},
     onExtractTextClick: (String) -> Unit = {}
 ) {
