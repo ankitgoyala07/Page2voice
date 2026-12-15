@@ -20,6 +20,10 @@ class ScanViewModel(val repo: DocumentRepo) : ViewModel() {
     val savedDocumentId: MutableLiveData<String?> get() = _savedDocumentId
 
 
+    private val _documentPages = MutableLiveData<List<PageModel>?>()
+    val documentPages: MutableLiveData<List<PageModel>?> get() = _documentPages
+
+
     // Page actions (in memory, before saving)
     fun rotate(index: Int, degrees: Int) {
         ScanSessionStore.rotatePageAt(index, degrees)
@@ -51,6 +55,20 @@ class ScanViewModel(val repo: DocumentRepo) : ViewModel() {
             if (success) {
                 _savedDocumentId.value = docId
             } else {
+                _error.value = msg
+            }
+        }
+    }
+
+    // Later screens: load pages of a saved document
+    fun getPages(documentId: String) {
+        _loading.value = true
+        repo.getPages(documentId) { success, msg, list ->
+            _loading.value = false
+            if (success) {
+                _documentPages.value = list
+            } else {
+                _documentPages.value = emptyList()
                 _error.value = msg
             }
         }
