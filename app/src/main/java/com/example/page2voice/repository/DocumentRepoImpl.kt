@@ -144,4 +144,29 @@ class DocumentRepoImpl : DocumentRepo {
                 }
             }
     }
+
+    override fun markPageFailed(
+        documentId: String,
+        pageId: String,
+        reason: String,
+        callback: (Boolean, String) -> Unit
+    ) {
+        val uid = auth.currentUser?.uid
+        if (uid == null) {
+            callback(false, "User not logged in")
+            return
+        }
+        val data = mapOf<String, Any?>(
+            "ocrStatus" to "FAILED",
+            "errorReason" to reason
+        )
+        pageRef.child(uid).child(documentId).child(pageId).updateChildren(data)
+            .addOnCompleteListener {
+                if (it.isSuccessful) {
+                    callback(true, "Page marked as failed")
+                } else {
+                    callback(false, "${it.exception?.message}")
+                }
+            }
+    }
 }
