@@ -118,4 +118,30 @@ class DocumentRepoImpl : DocumentRepo {
                 }
             }
     }
+
+    override fun savePageOcr(
+        documentId: String,
+        pageId: String,
+        text: String,
+        callback: (Boolean, String) -> Unit
+    ) {
+        val uid = auth.currentUser?.uid
+        if (uid == null) {
+            callback(false, "User not logged in")
+            return
+        }
+        val data = mapOf<String, Any?>(
+            "ocrText" to text,
+            "ocrStatus" to "DONE",
+            "errorReason" to null
+        )
+        pageRef.child(uid).child(documentId).child(pageId).updateChildren(data)
+            .addOnCompleteListener {
+                if (it.isSuccessful) {
+                    callback(true, "OCR saved successfully")
+                } else {
+                    callback(false, "${it.exception?.message}")
+                }
+            }
+    }
 }
