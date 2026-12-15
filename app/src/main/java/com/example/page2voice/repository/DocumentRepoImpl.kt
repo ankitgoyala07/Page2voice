@@ -4,6 +4,9 @@ import com.example.page2voice.model.DocumentModel
 import com.example.page2voice.model.PageModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.ValueEventListener
 
 class DocumentRepoImpl : DocumentRepo {
     val database = FirebaseDatabase.getInstance()
@@ -43,5 +46,36 @@ class DocumentRepoImpl : DocumentRepo {
                 callback(false, "${it.exception?.message}", null)
             }
         }
+    }
+
+    override fun getPages(
+        documentId: String,
+        callback: (Boolean, String, List<PageModel>) -> Unit
+    ) {
+        val uid = auth.currentUser?.uid
+        if (uid == null) {
+            callback(false, "User not logged in", emptyList())
+            return
+        }
+
+        pageRef.child(uid).child(documentId)
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val allPages = mutableListOf<PageModel>()
+                    for (child in snapshot.children) {
+                        val data = child.getValue(PageModel::class.java)
+                        if (data != null) {
+                            data.id = child.key.toString()
+                            allPages.add(data)
+                        }
+                    }
+                    allPages.sortBy { it.pageIndex }
+                    callback(true, "Pages fetched", allPages)
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    callback(false, error.message, emptyList())
+                }
+            })
     }
 }

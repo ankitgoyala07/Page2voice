@@ -9,4 +9,10 @@ interface DocumentRepo {
         pages: List<PageModel>,
         callback: (Boolean, String, String?) -> Unit
     )
+
+
+    fun getPages(
+        documentId: String,
+        callback: (Boolean, String, List<PageModel>) -> Unit
+    )
 }
