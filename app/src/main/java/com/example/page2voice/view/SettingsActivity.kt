@@ -10,17 +10,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,36 +18,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.FormatSize
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,95 +33,62 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.model.AppSettingsState
-import com.example.page2voice.model.UserModel
 import com.example.page2voice.repository.AppSettingsStore
-import com.example.page2voice.repository.ScanSessionStore
-import com.example.page2voice.repository.UserRepoImpl
-import com.example.page2voice.ui.theme.Page2VoiceTheme
-import com.example.page2voice.ui.theme.ScanIndigoDark
-import com.example.page2voice.ui.theme.ScanIndigoPrimary
-import com.example.page2voice.ui.theme.SettingsAvatarBg
-import com.example.page2voice.ui.theme.SettingsBackground
-import com.example.page2voice.ui.theme.SettingsCardBorder
-import com.example.page2voice.ui.theme.SettingsChevronTint
-import com.example.page2voice.ui.theme.SettingsDangerBadgeBg
-import com.example.page2voice.ui.theme.SettingsDangerBadgeText
-import com.example.page2voice.ui.theme.SettingsDangerText
-import com.example.page2voice.ui.theme.SettingsDangerTileBg
-import com.example.page2voice.ui.theme.SettingsIconTileBg
-import com.example.page2voice.ui.theme.SettingsProBadgeBg
-import com.example.page2voice.ui.theme.SettingsProBadgeText
-import com.example.page2voice.ui.theme.SettingsRowDivider
-import com.example.page2voice.ui.theme.SettingsSecondaryText
-import com.example.page2voice.ui.theme.SettingsTitleText
+import com.example.page2voice.repository.SettingsRepoImpl
+import com.example.page2voice.ui.theme.*
 import com.example.page2voice.utils.VoicePreviewManager
-import com.google.firebase.auth.EmailAuthProvider
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.FirebaseDatabase
+import com.example.page2voice.viewmodel.SettingsViewModel
 import kotlinx.coroutines.launch
 
 class SettingsActivity : ComponentActivity() {
 
-    private var voicePreviewManager: VoicePreviewManager? = null
+    private lateinit var viewModel: SettingsViewModel
+    private var voicePreview: VoicePreviewManager? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        AppSettingsStore.load(this)
-        syncFirebaseProfile()
-        voicePreviewManager = VoicePreviewManager(this)
+
+        viewModel = SettingsViewModel(SettingsRepoImpl(this))
+        viewModel.syncProfile()
+        voicePreview = VoicePreviewManager(this)
 
         setContent {
             Page2VoiceTheme {
                 SettingsScreen(
-                    settings = AppSettingsStore.state,
+                    settings = viewModel.settings,
                     onBack = { finish() },
-                    onUpdateProfile = { newName, newEmail ->
-                        AppSettingsStore.updateProfile(this, newName, newEmail)
-                        runCatching {
-                            val uid = FirebaseAuth.getInstance().currentUser?.uid
-                            if (uid != null) {
-                                UserRepoImpl().editProfile(
-                                    uid,
-                                    UserModel(userId = uid, email = newEmail, fullName = newName)
-                                ) { _, _ -> }
-                            }
-                        }
+                    onUpdateProfile = { name, email ->
+                        viewModel.updateProfile(name, email) { _, _ -> }
                     },
-                    onUpdateLanguage = { lang ->
-                        AppSettingsStore.updateLanguage(this, lang)
-                    },
-                    onUpdateTheme = { theme ->
-                        AppSettingsStore.updateReadingTheme(this, theme)
-                    },
-                    onUpdateFontSize = { size ->
-                        AppSettingsStore.updateFontSize(this, size)
-                    },
+                    onUpdateLanguage = { viewModel.updateLanguage(it) },
+                    onUpdateTheme = { viewModel.updateTheme(it) },
+                    onUpdateFontSize = { viewModel.updateFontSize(it) },
                     onUpdateVoice = { voice ->
-                        voicePreviewManager?.stop()
-                        AppSettingsStore.updateDefaultVoice(this, voice)
+                        voicePreview?.stop()
+                        viewModel.updateVoice(voice)
                     },
                     onPreviewVoice = { voice ->
-                        voicePreviewManager?.speakSample(voice) {
+                        voicePreview?.speakSample(voice) {
                             Toast.makeText(this, "Voice engine is initializing…", Toast.LENGTH_SHORT).show()
                         }
                     },
-                    onStopVoicePreview = {
-                        voicePreviewManager?.stop()
-                    },
-                    onResetPreferences = {
-                        AppSettingsStore.resetPreferences(this)
-                    },
+                    onStopVoicePreview = { voicePreview?.stop() },
+                    onResetPreferences = { viewModel.resetPreferences() },
                     onLogout = {
-                        runCatching {
-                            UserRepoImpl().logout { _, _ -> }
+                        viewModel.logout { _, msg ->
+                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                            goToLogin()
                         }
-                        ScanSessionStore.clearAll()
-                        Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show()
-                        navigateToLogin()
                     },
                     onDeleteAccount = { password, reason, onResult ->
-                        handleDeleteAccount(password, reason, onResult)
+                        viewModel.deleteAccount(password, reason) { success, msg ->
+                            onResult(success, if (success) null else msg)
+                            if (success) {
+                                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                                goToLogin()
+                            }
+                        }
                     }
                 )
             }
@@ -166,118 +96,22 @@ class SettingsActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        voicePreviewManager?.release()
-        voicePreviewManager = null
+        voicePreview?.release()
         super.onDestroy()
     }
 
-    private fun syncFirebaseProfile() {
-        runCatching {
-            val currentUser = FirebaseAuth.getInstance().currentUser ?: return
-            UserRepoImpl().getUserById(currentUser.uid) { success, _, model ->
-                if (success && model != null) {
-                    val name = model.fullName.ifBlank {
-                        currentUser.displayName ?: AppSettingsStore.state.fullName
-                    }
-                    val email = model.email.ifBlank {
-                        currentUser.email ?: AppSettingsStore.state.email
-                    }
-                    AppSettingsStore.updateProfile(this, name, email)
-                } else if (!currentUser.email.isNullOrBlank()) {
-                    AppSettingsStore.updateProfile(
-                        this,
-                        currentUser.displayName ?: AppSettingsStore.state.fullName,
-                        currentUser.email!!
-                    )
-                }
-            }
-        }
-    }
-
-    private fun navigateToLogin() {
+    private fun goToLogin() {
         val intent = Intent(this, LoginActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
         startActivity(intent)
         finish()
     }
-
-    private fun handleDeleteAccount(
-        password: String,
-        reason: String,
-        onResult: (Boolean, String?) -> Unit
-    ) {
-        val currentUser = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull()
-        val email = currentUser?.email
-
-        if (currentUser != null && !email.isNullOrBlank()) {
-            val credential = EmailAuthProvider.getCredential(email, password)
-            currentUser.reauthenticate(credential)
-                .addOnSuccessListener {
-                    // Save deletion feedback reason before deleting user data
-                    runCatching {
-                        FirebaseDatabase.getInstance()
-                            .getReference("deletion_feedback")
-                            .push()
-                            .setValue(
-                                mapOf(
-                                    "userId" to currentUser.uid,
-                                    "reason" to reason,
-                                    "timestamp" to System.currentTimeMillis()
-                                )
-                            )
-                    }
-                    UserRepoImpl().deleteUser(currentUser.uid) { _, _ -> }
-                    currentUser.delete()
-                        .addOnSuccessListener {
-                            ScanSessionStore.clearAll()
-                            AppSettingsStore.clearAll(this)
-                            onResult(true, null)
-                            Toast.makeText(this, "Account deleted", Toast.LENGTH_SHORT).show()
-                            navigateToLogin()
-                        }
-                        .addOnFailureListener { err ->
-                            onResult(false, err.localizedMessage ?: "Failed to delete account")
-                        }
-                }
-                .addOnFailureListener {
-                    onResult(false, "Incorrect password. Please try again.")
-                }
-        } else {
-            // Local / preview session without Firebase login
-            ScanSessionStore.clearAll()
-            AppSettingsStore.clearAll(this)
-            onResult(true, null)
-            Toast.makeText(this, "Account deleted", Toast.LENGTH_SHORT).show()
-            navigateToLogin()
-        }
-    }
 }
 
-private enum class ActiveSettingsDialog {
-    None,
-    EditProfile,
-    Language,
-    ReadingTheme,
-    FontSize,
-    DefaultVoice,
-    Logout,
-    DeleteAccount,
-    About
+private enum class SettingsDialogType {
+    None, EditProfile, Language, Theme, FontSize, Voice, Logout, DeleteAccount, About
 }
-
-private data class SettingsPalette(
-    val background: Color,
-    val cardBackground: Color,
-    val cardBorder: Color,
-    val rowDivider: Color,
-    val titleText: Color,
-    val secondaryText: Color,
-    val sectionTitle: Color,
-    val iconTileBg: Color,
-    val iconTint: Color,
-    val chevronTint: Color
-)
 
 @Composable
 fun SettingsScreen(
@@ -292,697 +126,238 @@ fun SettingsScreen(
     onStopVoicePreview: () -> Unit = {},
     onResetPreferences: () -> Unit = {},
     onLogout: () -> Unit = {},
-    onDeleteAccount: (password: String, reason: String, onResult: (Boolean, String?) -> Unit) -> Unit = { _, _, cb -> cb(true, null) }
+    onDeleteAccount: (String, String, (Boolean, String?) -> Unit) -> Unit = { _, _, cb -> cb(true, null) }
 ) {
     val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbar = remember { SnackbarHostState() }
+    var dialog by remember { mutableStateOf(SettingsDialogType.None) }
+    var showSearch by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var menuOpen by remember { mutableStateOf(false) }
 
-    var activeDialog by remember { mutableStateOf(ActiveSettingsDialog.None) }
-    var searchVisible by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
-    var menuExpanded by remember { mutableStateOf(false) }
+    val isDark = settings.readingTheme == "Dark" || (settings.readingTheme == "System" && isSystemInDarkTheme())
+    val isSepia = settings.readingTheme == "Sepia"
 
-    val systemDark = isSystemInDarkTheme()
-    val palette = remember(settings.readingTheme, systemDark) {
-        when (settings.readingTheme) {
-            "Dark" -> darkSettingsPalette()
-            "Sepia" -> sepiaSettingsPalette()
-            "System" -> if (systemDark) darkSettingsPalette() else lightSettingsPalette()
-            else -> lightSettingsPalette()
-        }
-    }
+    val bgColor = when { isDark -> Color(0xFF0F172A); isSepia -> Color(0xFFF7F2E7); else -> SettingsBackground }
+    val cardColor = when { isDark -> Color(0xFF1E293B); isSepia -> Color(0xFFFDFBF5); else -> Color.White }
+    val borderColor = when { isDark -> Color(0xFF334155); isSepia -> Color(0xFFE5DAC4); else -> SettingsCardBorder }
+    val titleColor = when { isDark -> Color(0xFFF8FAFC); isSepia -> Color(0xFF2B2118); else -> SettingsTitleText }
+    val subColor = when { isDark -> Color(0xFF94A3B8); isSepia -> Color(0xFF6B5B4B); else -> SettingsSecondaryText }
+    val sectionColor = if (isDark) Color(0xFFA5B4FC) else ScanIndigoDark
+    val tileBg = if (isDark) Color(0xFF2B3563) else SettingsIconTileBg
+    val tileTint = if (isDark) Color(0xFFC7D2FE) else ScanIndigoPrimary
 
-    val normalizedQuery = searchQuery.trim().lowercase()
-    fun matches(vararg terms: String): Boolean {
-        if (normalizedQuery.isEmpty()) return true
-        return terms.any { it.lowercase().contains(normalizedQuery) }
-    }
+    val q = query.trim().lowercase()
+    fun match(text: String) = q.isEmpty() || text.lowercase().contains(q)
 
-    val showLanguage = matches("App Language", settings.appLanguage, "language", "translate")
-    val showTheme = matches("Reading Theme", settings.readingTheme, "dark", "light", "sepia")
-    val showFontSize = matches("Reading Font Size", settings.readingFontSize, "font", "text", "size")
-    val showVoice = matches("Default Voice", settings.defaultVoice, "voice", "tts", "audio", "speech")
-    val showAnyPreference = showLanguage || showTheme || showFontSize || showVoice
-
-    val showLogout = matches("Log Out", "logout", "sign out", "account")
-    val showDelete = matches("Delete Account", "delete", "remove", "account")
-    val showAnyAccount = showLogout || showDelete
-
-    Scaffold(
-        containerColor = palette.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            // Top Navigation Bar
+    Scaffold(containerColor = bgColor, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            // Top Bar
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = palette.titleText
-                        )
-                    }
-                    Text(
-                        text = "Settings",
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = palette.titleText
-                    )
-                }
-
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = {
-                            searchVisible = !searchVisible
-                            if (!searchVisible) searchQuery = ""
-                        },
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (searchVisible) Icons.Default.Close else Icons.Default.Search,
-                            contentDescription = "Search settings",
-                            tint = palette.secondaryText
-                        )
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = titleColor)
+                    }
+                    Text("Settings", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = titleColor)
+                }
+                Row {
+                    IconButton(onClick = { showSearch = !showSearch; if (!showSearch) query = "" }) {
+                        Icon(if (showSearch) Icons.Default.Close else Icons.Default.Search, contentDescription = "Search", tint = subColor)
                     }
                     Box {
-                        IconButton(
-                            onClick = { menuExpanded = true },
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = "More options",
-                                tint = palette.secondaryText
-                            )
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "More", tint = subColor)
                         }
-                        DropdownMenu(
-                            expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("Reset Preferences") },
-                                onClick = {
-                                    menuExpanded = false
-                                    onResetPreferences()
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar("Preferences reset to defaults")
-                                    }
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("About Page2Voice") },
-                                onClick = {
-                                    menuExpanded = false
-                                    activeDialog = ActiveSettingsDialog.About
-                                }
-                            )
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(text = { Text("Reset Preferences") }, onClick = {
+                                menuOpen = false
+                                onResetPreferences()
+                                scope.launch { snackbar.showSnackbar("Preferences reset") }
+                            })
+                            DropdownMenuItem(text = { Text("About Page2Voice") }, onClick = {
+                                menuOpen = false
+                                dialog = SettingsDialogType.About
+                            })
                         }
                     }
                 }
             }
 
-            // Inline Search Bar
-            if (searchVisible) {
+            if (showSearch) {
                 OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search settings…", fontSize = 14.sp) },
-                    leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = null, tint = palette.secondaryText)
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear")
-                            }
-                        }
-                    },
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("Search settings…") },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 4.dp)
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)
                 )
             }
 
-            // Scrollable Settings Body
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(22.dp)
             ) {
                 // Profile Card
-                if (matches(settings.fullName, settings.email, "profile", "account", "pro")) {
+                if (match("${settings.fullName} ${settings.email} profile")) {
                     Surface(
-                        onClick = { activeDialog = ActiveSettingsDialog.EditProfile },
+                        onClick = { dialog = SettingsDialogType.EditProfile },
                         shape = RoundedCornerShape(16.dp),
-                        color = palette.cardBackground,
-                        border = BorderStroke(0.8.dp, palette.cardBorder),
+                        color = cardColor,
+                        border = BorderStroke(0.8.dp, borderColor),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(
-                                modifier = Modifier
-                                    .size(56.dp)
-                                    .clip(CircleShape)
-                                    .background(SettingsAvatarBg),
+                                modifier = Modifier.size(56.dp).clip(CircleShape).background(SettingsAvatarBg),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = settings.initials,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp,
-                                    color = ScanIndigoDark
-                                )
+                                Text(settings.initials, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ScanIndigoDark)
                             }
-
                             Spacer(Modifier.width(14.dp))
-
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        text = settings.fullName,
-                                        fontFamily = FontFamily.Serif,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 19.sp,
-                                        color = palette.titleText,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false)
-                                    )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(settings.fullName, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
                                     if (settings.isPro) {
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(CircleShape)
-                                                .background(SettingsProBadgeBg)
-                                                .padding(horizontal = 7.dp, vertical = 2.dp)
-                                        ) {
-                                            Text(
-                                                text = "PRO",
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = SettingsProBadgeText
-                                            )
-                                        }
+                                        Text("PRO", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = SettingsProBadgeText, modifier = Modifier.clip(CircleShape).background(SettingsProBadgeBg).padding(horizontal = 7.dp, vertical = 2.dp))
                                     }
                                 }
-                                Text(
-                                    text = settings.email,
-                                    fontSize = 12.sp,
-                                    color = palette.secondaryText,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                Text(settings.email, fontSize = 12.sp, color = subColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-
-                            Icon(
-                                imageVector = Icons.Default.ChevronRight,
-                                contentDescription = "Edit profile",
-                                tint = palette.secondaryText,
-                                modifier = Modifier.size(22.dp)
-                            )
+                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = subColor)
                         }
                     }
                 }
 
-                // App Preferences Section
-                if (showAnyPreference) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = "App Preferences",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = palette.sectionTitle
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = palette.cardBackground,
-                            border = BorderStroke(0.8.dp, palette.cardBorder),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                var renderedPrefCount = 0
-
-                                if (showLanguage) {
-                                    SettingsPreferenceRow(
-                                        icon = Icons.Default.Translate,
-                                        label = "App Language",
-                                        value = settings.appLanguage,
-                                        palette = palette,
-                                        onClick = { activeDialog = ActiveSettingsDialog.Language }
-                                    )
-                                    renderedPrefCount++
-                                }
-
-                                if (showTheme) {
-                                    if (renderedPrefCount > 0) {
-                                        HorizontalDivider(color = palette.rowDivider, thickness = 0.8.dp)
-                                    }
-                                    SettingsPreferenceRow(
-                                        icon = Icons.Default.Palette,
-                                        label = "Reading Theme",
-                                        value = settings.readingTheme,
-                                        palette = palette,
-                                        onClick = { activeDialog = ActiveSettingsDialog.ReadingTheme }
-                                    )
-                                    renderedPrefCount++
-                                }
-
-                                if (showFontSize) {
-                                    if (renderedPrefCount > 0) {
-                                        HorizontalDivider(color = palette.rowDivider, thickness = 0.8.dp)
-                                    }
-                                    SettingsPreferenceRow(
-                                        icon = Icons.Default.FormatSize,
-                                        label = "Reading Font Size",
-                                        value = settings.readingFontSize,
-                                        palette = palette,
-                                        onClick = { activeDialog = ActiveSettingsDialog.FontSize }
-                                    )
-                                    renderedPrefCount++
-                                }
-
-                                if (showVoice) {
-                                    if (renderedPrefCount > 0) {
-                                        HorizontalDivider(color = palette.rowDivider, thickness = 0.8.dp)
-                                    }
-                                    SettingsPreferenceRow(
-                                        icon = Icons.Default.RecordVoiceOver,
-                                        label = "Default Voice",
-                                        value = settings.defaultVoice,
-                                        palette = palette,
-                                        onClick = { activeDialog = ActiveSettingsDialog.DefaultVoice }
-                                    )
-                                }
+                // App Preferences
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("App Preferences", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = sectionColor)
+                    Surface(shape = RoundedCornerShape(16.dp), color = cardColor, border = BorderStroke(0.8.dp, borderColor), modifier = Modifier.fillMaxWidth()) {
+                        Column {
+                            if (match("App Language ${settings.appLanguage}")) {
+                                SettingRow(Icons.Default.Translate, "App Language", settings.appLanguage, tileBg, tileTint, titleColor, subColor) { dialog = SettingsDialogType.Language }
+                                HorizontalDivider(color = borderColor.copy(alpha = 0.5f))
+                            }
+                            if (match("Reading Theme ${settings.readingTheme}")) {
+                                SettingRow(Icons.Default.Palette, "Reading Theme", settings.readingTheme, tileBg, tileTint, titleColor, subColor) { dialog = SettingsDialogType.Theme }
+                                HorizontalDivider(color = borderColor.copy(alpha = 0.5f))
+                            }
+                            if (match("Reading Font Size ${settings.readingFontSize}")) {
+                                SettingRow(Icons.Default.FormatSize, "Reading Font Size", settings.readingFontSize, tileBg, tileTint, titleColor, subColor) { dialog = SettingsDialogType.FontSize }
+                                HorizontalDivider(color = borderColor.copy(alpha = 0.5f))
+                            }
+                            if (match("Default Voice ${settings.defaultVoice}")) {
+                                SettingRow(Icons.Default.RecordVoiceOver, "Default Voice", settings.defaultVoice, tileBg, tileTint, titleColor, subColor) { dialog = SettingsDialogType.Voice }
                             }
                         }
                     }
                 }
 
-                // Account Section
-                if (showAnyAccount) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = "Account",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = palette.sectionTitle
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = palette.cardBackground,
-                            border = BorderStroke(0.8.dp, palette.cardBorder),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                if (showLogout) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { activeDialog = ActiveSettingsDialog.Logout }
-                                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(36.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(palette.iconTileBg),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.AutoMirrored.Filled.Logout,
-                                                    contentDescription = null,
-                                                    tint = palette.sectionTitle,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            }
-                                            Text(
-                                                text = "Log Out",
-                                                fontSize = 14.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = palette.sectionTitle
-                                            )
+                // Account
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Account", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = sectionColor)
+                    Surface(shape = RoundedCornerShape(16.dp), color = cardColor, border = BorderStroke(0.8.dp, borderColor), modifier = Modifier.fillMaxWidth()) {
+                        Column {
+                            if (match("Log Out")) {
+                                SettingRow(Icons.AutoMirrored.Filled.Logout, "Log Out", "", tileBg, sectionColor, sectionColor, subColor) { dialog = SettingsDialogType.Logout }
+                                HorizontalDivider(color = borderColor.copy(alpha = 0.5f))
+                            }
+                            if (match("Delete Account")) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clickable { dialog = SettingsDialogType.DeleteAccount }.padding(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(SettingsDangerTileBg), contentAlignment = Alignment.Center) {
+                                            Icon(Icons.Default.DeleteForever, contentDescription = null, tint = SettingsDangerText, modifier = Modifier.size(20.dp))
                                         }
-                                        Icon(
-                                            imageVector = Icons.Default.ChevronRight,
-                                            contentDescription = null,
-                                            tint = palette.chevronTint,
-                                            modifier = Modifier.size(20.dp)
-                                        )
+                                        Text("Delete Account", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = SettingsDangerText)
                                     }
-                                }
-
-                                if (showLogout && showDelete) {
-                                    HorizontalDivider(color = palette.rowDivider, thickness = 0.8.dp)
-                                }
-
-                                if (showDelete) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { activeDialog = ActiveSettingsDialog.DeleteAccount }
-                                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                            modifier = Modifier.weight(1f)
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(36.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(SettingsDangerTileBg),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.DeleteForever,
-                                                    contentDescription = null,
-                                                    tint = SettingsDangerText,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            }
-                                            Text(
-                                                text = "Delete Account",
-                                                fontSize = 14.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = SettingsDangerText,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                        Spacer(Modifier.width(8.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(CircleShape)
-                                                .background(SettingsDangerBadgeBg)
-                                                .padding(horizontal = 8.dp, vertical = 3.dp)
-                                        ) {
-                                            Text(
-                                                text = "Requires confirmation",
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                color = SettingsDangerBadgeText,
-                                                maxLines = 1
-                                            )
-                                        }
-                                    }
+                                    Text("Requires confirmation", fontSize = 10.sp, fontWeight = FontWeight.Medium, color = SettingsDangerBadgeText, modifier = Modifier.clip(CircleShape).background(SettingsDangerBadgeBg).padding(horizontal = 8.dp, vertical = 3.dp))
                                 }
                             }
                         }
                     }
                 }
-
-                if (!showAnyPreference && !showAnyAccount && normalizedQuery.isNotEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "No settings match \"$searchQuery\"",
-                            color = palette.secondaryText,
-                            fontSize = 14.sp
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
             }
         }
     }
 
-    // Interactive Dialogs
-    when (activeDialog) {
-        ActiveSettingsDialog.EditProfile -> {
-            EditProfileDialog(
-                initialName = settings.fullName,
-                initialEmail = settings.email,
-                onDismiss = { activeDialog = ActiveSettingsDialog.None },
-                onSave = { newName, newEmail ->
-                    onUpdateProfile(newName, newEmail)
-                    activeDialog = ActiveSettingsDialog.None
-                    scope.launch { snackbarHostState.showSnackbar("Profile updated") }
-                }
-            )
+    when (dialog) {
+        SettingsDialogType.EditProfile -> EditProfileDialog(settings.fullName, settings.email, { dialog = SettingsDialogType.None }) { name, email ->
+            onUpdateProfile(name, email)
+            dialog = SettingsDialogType.None
+            scope.launch { snackbar.showSnackbar("Profile updated") }
         }
-
-        ActiveSettingsDialog.Language -> {
-            SingleChoiceSettingsDialog(
-                title = "App Language",
-                options = AppSettingsStore.languageOptions,
-                selectedOption = settings.appLanguage,
-                onDismiss = { activeDialog = ActiveSettingsDialog.None },
-                onSelect = { selected ->
-                    onUpdateLanguage(selected)
-                    activeDialog = ActiveSettingsDialog.None
-                    scope.launch { snackbarHostState.showSnackbar("App language set to $selected") }
-                }
-            )
+        SettingsDialogType.Language -> SingleChoiceSettingsDialog("App Language", AppSettingsStore.languageOptions, settings.appLanguage, { dialog = SettingsDialogType.None }) {
+            onUpdateLanguage(it); dialog = SettingsDialogType.None
         }
-
-        ActiveSettingsDialog.ReadingTheme -> {
-            SingleChoiceSettingsDialog(
-                title = "Reading Theme",
-                options = AppSettingsStore.themeOptions,
-                selectedOption = settings.readingTheme,
-                onDismiss = { activeDialog = ActiveSettingsDialog.None },
-                onSelect = { selected ->
-                    onUpdateTheme(selected)
-                    activeDialog = ActiveSettingsDialog.None
-                    scope.launch { snackbarHostState.showSnackbar("Theme switched to $selected") }
-                }
-            )
+        SettingsDialogType.Theme -> SingleChoiceSettingsDialog("Reading Theme", AppSettingsStore.themeOptions, settings.readingTheme, { dialog = SettingsDialogType.None }) {
+            onUpdateTheme(it); dialog = SettingsDialogType.None
         }
-
-        ActiveSettingsDialog.FontSize -> {
-            FontSizePickerDialog(
-                selectedOption = settings.readingFontSize,
-                onDismiss = { activeDialog = ActiveSettingsDialog.None },
-                onConfirm = { selected ->
-                    onUpdateFontSize(selected)
-                    activeDialog = ActiveSettingsDialog.None
-                    scope.launch { snackbarHostState.showSnackbar("Reading font size set to $selected") }
-                }
-            )
+        SettingsDialogType.FontSize -> FontSizePickerDialog(settings.readingFontSize, { dialog = SettingsDialogType.None }) {
+            onUpdateFontSize(it); dialog = SettingsDialogType.None
         }
-
-        ActiveSettingsDialog.DefaultVoice -> {
-            VoicePickerDialog(
-                selectedOption = settings.defaultVoice,
-                onDismiss = {
-                    onStopVoicePreview()
-                    activeDialog = ActiveSettingsDialog.None
-                },
-                onPreviewVoice = onPreviewVoice,
-                onConfirm = { selected ->
-                    onUpdateVoice(selected)
-                    activeDialog = ActiveSettingsDialog.None
-                    scope.launch { snackbarHostState.showSnackbar("Default voice set to $selected") }
-                }
-            )
+        SettingsDialogType.Voice -> VoicePickerDialog(settings.defaultVoice, { onStopVoicePreview(); dialog = SettingsDialogType.None }, onPreviewVoice) {
+            onUpdateVoice(it); dialog = SettingsDialogType.None
         }
-
-        ActiveSettingsDialog.Logout -> {
-            AlertDialog(
-                onDismissRequest = { activeDialog = ActiveSettingsDialog.None },
-                title = { Text("Log Out", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
-                text = { Text("Are you sure you want to log out of Page2Voice?") },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            activeDialog = ActiveSettingsDialog.None
-                            onLogout()
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary)
-                    ) {
-                        Text("Log Out")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { activeDialog = ActiveSettingsDialog.None }) {
-                        Text("Cancel")
-                    }
-                }
-            )
+        SettingsDialogType.Logout -> AlertDialog(
+            onDismissRequest = { dialog = SettingsDialogType.None },
+            title = { Text("Log Out", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
+            text = { Text("Are you sure you want to log out of Page2Voice?") },
+            confirmButton = {
+                Button(onClick = { dialog = SettingsDialogType.None; onLogout() }, colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary)) { Text("Log Out") }
+            },
+            dismissButton = { TextButton(onClick = { dialog = SettingsDialogType.None }) { Text("Cancel") } }
+        )
+        SettingsDialogType.DeleteAccount -> DeleteAccountConfirmDialog({ dialog = SettingsDialogType.None }) { pwd, reason, cb ->
+            onDeleteAccount(pwd, reason) { ok, err ->
+                if (ok) dialog = SettingsDialogType.None
+                cb(ok, err)
+            }
         }
-
-        ActiveSettingsDialog.DeleteAccount -> {
-            DeleteAccountConfirmDialog(
-                onDismiss = { activeDialog = ActiveSettingsDialog.None },
-                onConfirmDelete = { password, reason, onResult ->
-                    onDeleteAccount(password, reason) { success, error ->
-                        if (success) {
-                            activeDialog = ActiveSettingsDialog.None
-                        }
-                        onResult(success, error)
-                    }
-                }
-            )
-        }
-
-        ActiveSettingsDialog.About -> {
-            AlertDialog(
-                onDismissRequest = { activeDialog = ActiveSettingsDialog.None },
-                title = { Text("About Page2Voice", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
-                text = { Text("Page2Voice v1.0\nScan books & documents and listen to them with natural voice synthesis.") },
-                confirmButton = {
-                    TextButton(onClick = { activeDialog = ActiveSettingsDialog.None }) {
-                        Text("OK", color = ScanIndigoPrimary)
-                    }
-                }
-            )
-        }
-
-        ActiveSettingsDialog.None -> Unit
+        SettingsDialogType.About -> AlertDialog(
+            onDismissRequest = { dialog = SettingsDialogType.None },
+            title = { Text("About Page2Voice", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
+            text = { Text("Page2Voice v1.0\nScan documents and listen with natural voice synthesis.") },
+            confirmButton = { TextButton(onClick = { dialog = SettingsDialogType.None }) { Text("OK", color = ScanIndigoPrimary) } }
+        )
+        SettingsDialogType.None -> Unit
     }
 }
 
-private fun lightSettingsPalette() = SettingsPalette(
-    background = SettingsBackground,
-    cardBackground = Color.White,
-    cardBorder = SettingsCardBorder,
-    rowDivider = SettingsRowDivider,
-    titleText = SettingsTitleText,
-    secondaryText = SettingsSecondaryText,
-    sectionTitle = ScanIndigoDark,
-    iconTileBg = SettingsIconTileBg,
-    iconTint = ScanIndigoPrimary,
-    chevronTint = SettingsChevronTint
-)
-
-private fun darkSettingsPalette() = SettingsPalette(
-    background = Color(0xFF0F172A),
-    cardBackground = Color(0xFF1E293B),
-    cardBorder = Color(0xFF334155),
-    rowDivider = Color(0xFF283548),
-    titleText = Color(0xFFF8FAFC),
-    secondaryText = Color(0xFF94A3B8),
-    sectionTitle = Color(0xFFA5B4FC),
-    iconTileBg = Color(0xFF2B3563),
-    iconTint = Color(0xFFC7D2FE),
-    chevronTint = Color(0xFF94A3B8)
-)
-
-private fun sepiaSettingsPalette() = SettingsPalette(
-    background = Color(0xFFF7F2E7),
-    cardBackground = Color(0xFFFDFBF5),
-    cardBorder = Color(0xFFE5DAC4),
-    rowDivider = Color(0xFFEFE6D5),
-    titleText = Color(0xFF2B2118),
-    secondaryText = Color(0xFF6B5B4B),
-    sectionTitle = ScanIndigoDark,
-    iconTileBg = Color(0xFFEDE4D3),
-    iconTint = ScanIndigoPrimary,
-    chevronTint = Color(0xFF7D6E5D)
-)
-
 @Composable
-private fun SettingsPreferenceRow(
+private fun SettingRow(
     icon: ImageVector,
     label: String,
     value: String,
-    palette: SettingsPalette,
+    tileBg: Color,
+    iconTint: Color,
+    textColor: Color,
+    valueColor: Color,
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.weight(1f)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(palette.iconTileBg),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = palette.iconTint,
-                    modifier = Modifier.size(20.dp)
-                )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
+            Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(tileBg), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
             }
-            Text(
-                text = label,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = palette.titleText,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-
-        Spacer(Modifier.width(8.dp))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = value,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                color = palette.secondaryText,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = palette.chevronTint,
-                modifier = Modifier.size(20.dp)
-            )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (value.isNotEmpty()) {
+                Text(value, fontSize = 13.sp, color = valueColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = SettingsChevronTint, modifier = Modifier.size(20.dp))
         }
     }
 }
