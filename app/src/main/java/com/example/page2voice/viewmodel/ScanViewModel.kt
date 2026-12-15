@@ -73,6 +73,12 @@ class ScanViewModel(val repo: DocumentRepo) : ViewModel() {
             }
         }
     }
+
+
+    // SelectLanguage screen
+    fun saveLanguage(documentId: String, language: String, callback: (Boolean, String) -> Unit) {
+        repo.updateLanguage(documentId, language, callback)
+    }
 }
 
 class ScanViewModelFactory(private val repo: DocumentRepo) : ViewModelProvider.Factory {
