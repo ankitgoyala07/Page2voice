@@ -7,4 +7,14 @@ data class DocumentModel (
     var pageCount: Int = 0,
     var status: String = "DRAFT",
     var createdAt: Long = System.currentTimeMillis(),
-)
+){
+    fun toMap(): Map<String, Any?>{
+        return mapOf(
+            "title" to title,
+            "language" to language,
+            "pageCount" to pageCount,
+            "status" to status,
+            "createdAt" to createdAt,
+        )
+    }
+}
