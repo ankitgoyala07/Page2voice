@@ -152,7 +152,13 @@ fun MyLibraryBody() {
                         icon = { Icon(item.icon, contentDescription = item.label) },
                         label = { Text(item.label) },
                         selected = selectedNavIndex == index,
-                        onClick = { selectedNavIndex = index }
+                        onClick = {
+                            when (index) {
+                                0 -> activity?.startActivity(Intent(activity, HomePageActivity::class.java))
+                                2 -> activity?.startActivity(Intent(activity, ListeningHistoryActivity::class.java))
+                                3 -> activity?.startActivity(Intent(activity, SettingsActivity::class.java))
+                            }
+                        }
                     )
                 }
             }

@@ -155,7 +155,13 @@ fun HomepageBody() {
                         icon = { Icon(item.icon, contentDescription = item.label) },
                         label = { Text(item.label) },
                         selected = selectedIndex == index,
-                        onClick = { selectedIndex = index }
+                        onClick = {
+                            when (index) {
+                                1 -> activity?.startActivity(Intent(activity, MyLibraryActivity::class.java))
+                                2 -> activity?.startActivity(Intent(activity, ListeningHistoryActivity::class.java))
+                                3 -> activity?.startActivity(Intent(activity, SettingsActivity::class.java))
+                            }
+                        }
                     )
                 }
             }

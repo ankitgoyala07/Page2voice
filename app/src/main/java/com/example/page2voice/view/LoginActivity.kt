@@ -1,6 +1,8 @@
 package com.example.page2voice.view
+
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -29,8 +31,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.R
+import com.example.page2voice.repository.UserRepoImpl
 import com.example.page2voice.ui.theme.*
-import com.example.page2voice.ui.theme.Dimens
 
 class LoginActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,17 +41,27 @@ class LoginActivity : ComponentActivity() {
         setContent {
             Page2VoiceTheme {
                 LoginScreen(
-                    onLoginClick = { _, _ ->
-                        val intent = Intent(this, HomePageActivity::class.java)
-                        startActivity(intent)
-                        finish()
+                    onLoginClick = { email, password ->
+                        val normalizedEmail = email.trim()
+                        if (normalizedEmail.isEmpty() || password.isEmpty()) {
+                            Toast.makeText(this@LoginActivity, "Enter your email and password", Toast.LENGTH_SHORT).show()
+                        } else {
+                            UserRepoImpl().login(normalizedEmail, password) { success, message ->
+                                if (success) {
+                                    startActivity(Intent(this@LoginActivity, HomePageActivity::class.java))
+                                    finish()
+                                } else {
+                                    Toast.makeText(this@LoginActivity, "Login failed: $message", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        }
                     },
                     onForgotClick = {
-                        val intent = Intent(this, ForgetPasswordActivity::class.java)
+                        val intent = Intent(this@LoginActivity, ForgetPasswordActivity::class.java)
                         startActivity(intent)
                     },
                     onSignUpClick = {
-                        val intent = Intent(this, SignUpActivity::class.java)
+                        val intent = Intent(this@LoginActivity, SignUpActivity::class.java)
                         startActivity(intent)
                     }
                 )
@@ -70,21 +82,21 @@ fun LoginScreen(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = Color(0xFFF5F3FF)
+        color = Background
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = Dimens.screenPadding),
+                .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(64.dp))
+            Spacer(modifier = Modifier.height(60.dp))
 
             Box(
                 modifier = Modifier
                     .size(64.dp)
                     .clip(RoundedCornerShape(16.dp))
-                     .background(Background),
+                    .background(Primary.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -98,7 +110,8 @@ fun LoginScreen(
 
             Text(
                 text = "Page2Voice",
-                style = MaterialTheme.typography.headlineLarge,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
                 color = MainText
             )
 
@@ -110,13 +123,14 @@ fun LoginScreen(
             ) {
                 Text(
                     text = "Welcome Back!",
-                    style = MaterialTheme.typography.headlineLarge,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
                     color = MainText
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "Sign in to continue your reading journey.",
-                    style = MaterialTheme.typography.bodyLarge,
+                    fontSize = 14.sp,
                     color = SecondaryText
                 )
             }
@@ -145,7 +159,7 @@ fun LoginScreen(
                     )
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(Dimens.buttonRadius),
+                shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Primary,
                     unfocusedBorderColor = Border,
@@ -156,7 +170,7 @@ fun LoginScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(Dimens.textFieldHeight)
+                    .height(52.dp)
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -177,7 +191,9 @@ fun LoginScreen(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Primary,
-                    modifier = Modifier.clickable { onForgotClick() }
+                    modifier = Modifier
+                        .clickable { onForgotClick() }
+                        .padding(4.dp)
                 )
             }
 
@@ -203,7 +219,7 @@ fun LoginScreen(
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true,
-                shape = RoundedCornerShape(Dimens.buttonRadius),
+                shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Primary,
                     unfocusedBorderColor = Border,
@@ -214,21 +230,21 @@ fun LoginScreen(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(Dimens.textFieldHeight)
+                    .height(52.dp)
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
             Button(
                 onClick = { onLoginClick(email, password) },
-                shape = RoundedCornerShape(Dimens.buttonRadius),
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Primary,
                     contentColor = Color.White
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(Dimens.buttonHeight)
+                    .height(48.dp)
             ) {
                 Text(
                     text = "Login",
@@ -243,7 +259,8 @@ fun LoginScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 32.dp),
+                    .padding(bottom = 32.dp)
+                    .clickable { onSignUpClick() },
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -256,8 +273,7 @@ fun LoginScreen(
                     text = "Sign Up",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Primary,
-                    modifier = Modifier.clickable { onSignUpClick() }
+                    color = Primary
                 )
             }
         }

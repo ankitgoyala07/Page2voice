@@ -2,6 +2,7 @@ package com.example.page2voice.view
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -25,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.R
+import com.example.page2voice.repository.UserRepoImpl
 import com.example.page2voice.ui.theme.*
 
 class ForgetPasswordActivity : ComponentActivity() {
@@ -35,8 +37,14 @@ class ForgetPasswordActivity : ComponentActivity() {
             Page2VoiceTheme {
                 ForgetPasswordScreen(
                     onBackClick = { finish() },
-                    onSendResetLinkClick = { _ ->
-                        // Handle send reset link action
+                    onSendResetLinkClick = { email ->
+                        UserRepoImpl().forgetPassword(email.trim()) { success, message ->
+                            Toast.makeText(
+                                this@ForgetPasswordActivity,
+                                if (success) "Password reset email sent" else "Could not send reset email: $message",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     },
                     onLoginClick = { finish() }
                 )
