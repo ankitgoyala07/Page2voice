@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.page2voice.repository.DocumentRepo
 import androidx.lifecycle.MutableLiveData
 import com.example.page2voice.model.ScanSessionStore
+import com.example.page2voice.model.DocumentModel
+import com.example.page2voice.model.PageModel
 
 class ScanViewModel(val repo: DocumentRepo) : ViewModel() {
     val pages = ScanSessionStore.pages
@@ -33,6 +35,25 @@ class ScanViewModel(val repo: DocumentRepo) : ViewModel() {
 
     fun clearAll() {
         ScanSessionStore.clearAll()
+    }
+
+    // Review screen: Continue button
+    fun saveSession() {
+        if (_loading.value == true || pages.isEmpty()) return
+        _loading.value = true
+
+        val pageModels = pages.mapIndexed { i, p ->
+            PageModel(pageIndex = i, imagePath = p.filePath, rotation = p.rotationDegrees)
+        }
+
+        repo.createDocument(DocumentModel(), pageModels) { success, msg, docId ->
+            _loading.value = false
+            if (success) {
+                _savedDocumentId.value = docId
+            } else {
+                _error.value = msg
+            }
+        }
     }
 }
 
