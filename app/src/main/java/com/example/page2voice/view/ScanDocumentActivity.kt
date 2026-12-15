@@ -96,9 +96,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.page2voice.camera.DocumentCameraController
-import com.example.page2voice.model.ScanSessionStore
 import com.example.page2voice.model.ScannedPage
+import com.example.page2voice.repository.ScanSessionStore
+import com.example.page2voice.utils.DocumentCameraController
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.ui.theme.ScanAddCardBorder
 import com.example.page2voice.ui.theme.ScanDeleteRed

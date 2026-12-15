@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.page2voice.R
-import com.example.page2voice.model.ScanSessionStore
+import com.example.page2voice.repository.ScanSessionStore
 import com.example.page2voice.ui.theme.*
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 

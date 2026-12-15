@@ -2,7 +2,7 @@ package com.example.page2voice.view
 
 import android.content.Intent
 import android.os.Bundle
-import com.example.page2voice.model.ScanSessionStore
+import com.example.page2voice.repository.ScanSessionStore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge

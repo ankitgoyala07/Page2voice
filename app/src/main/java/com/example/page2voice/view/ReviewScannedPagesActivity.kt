@@ -88,8 +88,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.page2voice.model.ScanSessionStore
 import com.example.page2voice.model.ScannedPage
+import com.example.page2voice.repository.ScanSessionStore
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.ui.theme.ReviewAddPageBorder
 import com.example.page2voice.ui.theme.ReviewAddPageIconBg

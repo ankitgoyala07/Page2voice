@@ -1,4 +1,4 @@
-package com.example.page2voice.camera
+package com.example.page2voice.utils
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -22,7 +22,7 @@ import android.util.Size
 import android.view.Surface
 import android.view.TextureView
 import android.view.WindowManager
-import com.example.page2voice.model.ScanSessionStore
+import com.example.page2voice.repository.ScanSessionStore
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs

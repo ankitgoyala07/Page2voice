@@ -88,9 +88,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.model.AppSettingsState
-import com.example.page2voice.model.AppSettingsStore
-import com.example.page2voice.model.ScanSessionStore
 import com.example.page2voice.model.UserModel
+import com.example.page2voice.repository.AppSettingsStore
+import com.example.page2voice.repository.ScanSessionStore
 import com.example.page2voice.repository.UserRepoImpl
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.ui.theme.ScanIndigoDark
