@@ -2,10 +2,14 @@ package com.example.page2voice.viewmodel
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.example.page2voice.model.SignUpForm
 import com.example.page2voice.model.UserModel
 import com.example.page2voice.repository.UserRepo
+import com.example.page2voice.repository.UserRepoImpl
 
-class LoginViewModel(val repo: UserRepo) : ViewModel() {
+class LoginViewModel(
+    private val repo: UserRepo = UserRepoImpl()
+) : ViewModel() {
 
     private val _loading = MutableLiveData<Boolean>()
     val loading: MutableLiveData<Boolean> get() = _loading
@@ -23,27 +27,37 @@ class LoginViewModel(val repo: UserRepo) : ViewModel() {
         callback: (Boolean, String) -> Unit
     ) {
         _loading.postValue(true)
-        try{
-            repo.login(email, password) { success, msg ->
-                callback(success, msg)
-            }
-        }finally {
+        repo.login(email, password) { success, message ->
             _loading.postValue(false)
+            callback(success, message)
         }
     }
 
     fun register(
-        email: String,
-        password: String,
+        form: SignUpForm,
         callback: (Boolean, String, String?) -> Unit
     ) {
+        form.validationError()?.let { error ->
+            callback(false, error, null)
+            return
+        }
+
         _loading.postValue(true)
-        try{
-            repo.register(email, password) { success, msg,userID ->
-                callback(success, msg,userID)
+        repo.register(form.email.trim(), form.password) { created, message, userId ->
+            if (!created || userId == null) {
+                _loading.postValue(false)
+                callback(false, message, null)
+                return@register
             }
-        }finally {
-            _loading.postValue(false)
+
+            repo.addUserToDatabase(userId, form.toUserModel(userId)) { saved, saveMessage ->
+                _loading.postValue(false)
+                callback(
+                    saved,
+                    if (saved) message else "Account created, but profile save failed: $saveMessage",
+                    userId
+                )
+            }
         }
     }
     fun logout(
@@ -65,12 +79,9 @@ class LoginViewModel(val repo: UserRepo) : ViewModel() {
         callback: (Boolean, String) -> Unit
     ){
         _loading.postValue(true)
-        try{
-            repo.forgetPassword(email) { success, msg ->
-                callback(success, msg)
-            }
-        }finally {
+        repo.forgetPassword(email.trim()) { success, message ->
             _loading.postValue(false)
+            callback(success, message)
         }
     }
 

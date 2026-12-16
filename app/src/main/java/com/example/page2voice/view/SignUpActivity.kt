@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +62,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.R
-import com.example.page2voice.repository.UserRepoImpl
+import com.example.page2voice.model.SignUpForm
 import com.example.page2voice.ui.theme.Background
 import com.example.page2voice.ui.theme.Border
 import com.example.page2voice.ui.theme.Dimens
@@ -70,8 +71,11 @@ import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.ui.theme.Primary
 import com.example.page2voice.ui.theme.SecondaryText
 import com.example.page2voice.ui.theme.Surface
+import com.example.page2voice.viewmodel.LoginViewModel
 
 class SignUpActivity : ComponentActivity() {
+    private val authViewModel: LoginViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -79,32 +83,16 @@ class SignUpActivity : ComponentActivity() {
             Page2VoiceTheme {
                 SignUpScreen(
                     onSignUpClick = { fullName, email, password, confirmPassword ->
-                        if (password != confirmPassword) {
-                            Toast.makeText(this@SignUpActivity, "Passwords do not match", Toast.LENGTH_SHORT).show()
-                        } else {
-                            UserRepoImpl().register(email.trim(), password) { success, message, userId ->
-                                if (success && userId != null) {
-                                    UserRepoImpl().addUserToDatabase(
-                                        userId,
-                                        com.example.page2voice.model.UserModel(
-                                            userId = userId,
-                                            email = email.trim(),
-                                            fullName = fullName.trim()
-                                        )
-                                    ) { saved, saveMessage ->
-                                        if (saved) {
-                                            val loginIntent = Intent(this@SignUpActivity, LoginActivity::class.java).apply {
-                                                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                                            }
-                                            startActivity(loginIntent)
-                                            finish()
-                                        } else {
-                                            Toast.makeText(this@SignUpActivity, "Account created, but profile save failed: $saveMessage", Toast.LENGTH_LONG).show()
-                                        }
-                                    }
-                                } else {
-                                    Toast.makeText(this@SignUpActivity, "Sign up failed: $message", Toast.LENGTH_LONG).show()
+                        val form = SignUpForm(fullName, email, password, confirmPassword)
+                        authViewModel.register(form) { success, message, _ ->
+                            if (success) {
+                                val loginIntent = Intent(this@SignUpActivity, LoginActivity::class.java).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                                 }
+                                startActivity(loginIntent)
+                                finish()
+                            } else {
+                                Toast.makeText(this@SignUpActivity, message, Toast.LENGTH_LONG).show()
                             }
                         }
                     },
