@@ -2,7 +2,7 @@ package com.example.page2voice.view
 
 import android.content.Intent
 import android.os.Bundle
-import com.example.page2voice.model.ScanSessionStore
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,24 +15,27 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,6 +59,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.page2voice.model.ScanSessionStore
+import com.example.page2voice.repository.DocumentRepoImpl
 import com.example.page2voice.ui.theme.Border
 import com.example.page2voice.ui.theme.MainText
 import com.example.page2voice.ui.theme.Page2VoiceTheme
@@ -67,19 +74,58 @@ import com.example.page2voice.ui.theme.SelectLanguageCheckmark
 import com.example.page2voice.ui.theme.SelectLanguageMutedCardBackground
 import com.example.page2voice.ui.theme.SelectLanguageMutedCardBorder
 import com.example.page2voice.ui.theme.SelectLanguageWhite
+import com.example.page2voice.viewmodel.ScanViewModel
+import com.example.page2voice.viewmodel.ScanViewModelFactory
 
 class SelectLanguageActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // Sent by ReviewScannedPagesActivity after the document is saved
+        val documentId = intent.getStringExtra("documentId")
+
         setContent {
             Page2VoiceTheme {
+                val vm: ScanViewModel = viewModel(
+                    factory = ScanViewModelFactory(DocumentRepoImpl())
+                )
+                var saving by remember { mutableStateOf(false) }
                 val scannedCount = ScanSessionStore.pages.size.takeIf { it > 0 } ?: 3
+
                 SelectLanguageBody(
                     pageCount = scannedCount,
+                    isSaving = saving,
                     onBackClick = { finish() },
-                    onExtractTextClick = {
-                        startActivity(Intent(this, OcrProcessingActivity::class.java))
+                    onExtractTextClick = { languageCode ->
+                        if (documentId == null) {
+                            Toast.makeText(
+                                this@SelectLanguageActivity,
+                                "Document not saved yet",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            saving = true
+                            vm.saveLanguage(documentId, languageCode) { success, message ->
+                                saving = false
+                                if (success) {
+                                    startActivity(
+                                        Intent(
+                                            this@SelectLanguageActivity,
+                                            OcrProcessingActivity::class.java
+                                        )
+                                            .putExtra("documentId", documentId)
+                                            .putExtra("language", languageCode)
+                                    )
+                                } else {
+                                    Toast.makeText(
+                                        this@SelectLanguageActivity,
+                                        message,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
                     }
                 )
             }
@@ -95,6 +141,7 @@ private enum class RecognitionLanguage {
 @Composable
 fun SelectLanguageBody(
     pageCount: Int = 3,
+    isSaving: Boolean = false,
     onBackClick: () -> Unit = {},
     onExtractTextClick: (String) -> Unit = {}
 ) {
@@ -106,12 +153,13 @@ fun SelectLanguageBody(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .statusBarsPadding()
                     .padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick) {
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Go back",
                         tint = Primary
                     )
@@ -127,7 +175,7 @@ fun SelectLanguageBody(
                 )
                 IconButton(onClick = {}) {
                     Icon(
-                        imageVector = Icons.Default.HelpOutline,
+                        imageVector = Icons.AutoMirrored.Filled.HelpOutline,
                         contentDescription = "Help",
                         tint = Primary
                     )
@@ -139,31 +187,44 @@ fun SelectLanguageBody(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .navigationBarsPadding()
                         .padding(horizontal = 20.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedButton(
-                        modifier = Modifier.weight(1f).height(54.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(54.dp),
                         onClick = onBackClick,
+                        enabled = !isSaving,
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Text("Back", color = Primary, fontSize = 16.sp)
                     }
                     Button(
-                        modifier = Modifier.weight(2.7f).height(54.dp),
-                        onClick = {
-                            onExtractTextClick(selectedLanguage.displayName())
-                        },
+                        modifier = Modifier
+                            .weight(2.7f)
+                            .height(54.dp),
+                        onClick = { onExtractTextClick(selectedLanguage.code()) },
+                        enabled = !isSaving,
                         colors = ButtonDefaults.buttonColors(containerColor = Primary),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Extract Text", fontSize = 16.sp)
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Icon(
-                            imageVector = Icons.Default.ArrowForward,
-                            contentDescription = null
-                        )
+                        if (isSaving) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        } else {
+                            Text("Extract Text", fontSize = 16.sp)
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null
+                            )
+                        }
                     }
                 }
             }
@@ -420,9 +481,10 @@ private fun InformationCard(
     }
 }
 
-private fun RecognitionLanguage.displayName(): String = when (this) {
-    RecognitionLanguage.English -> "English"
-    RecognitionLanguage.Nepali -> "Nepali"
+// Saved in Firebase and used later to pick the OCR engine
+private fun RecognitionLanguage.code(): String = when (this) {
+    RecognitionLanguage.English -> "en"
+    RecognitionLanguage.Nepali -> "ne"
 }
 
 @Preview(showBackground = true)

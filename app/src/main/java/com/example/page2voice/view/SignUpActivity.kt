@@ -2,6 +2,7 @@ package com.example.page2voice.view
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -60,6 +61,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.R
+import com.example.page2voice.repository.UserRepoImpl
 import com.example.page2voice.ui.theme.Background
 import com.example.page2voice.ui.theme.Border
 import com.example.page2voice.ui.theme.Dimens
@@ -76,13 +78,41 @@ class SignUpActivity : ComponentActivity() {
         setContent {
             Page2VoiceTheme {
                 SignUpScreen(
-                    onSignUpClick = { _, _, _, _ ->
-                        val intent = Intent(this, HomePageActivity::class.java)
-                        startActivity(intent)
-                        finish()
+                    onSignUpClick = { fullName, email, password, confirmPassword ->
+                        if (password != confirmPassword) {
+                            Toast.makeText(this@SignUpActivity, "Passwords do not match", Toast.LENGTH_SHORT).show()
+                        } else {
+                            UserRepoImpl().register(email.trim(), password) { success, message, userId ->
+                                if (success && userId != null) {
+                                    UserRepoImpl().addUserToDatabase(
+                                        userId,
+                                        com.example.page2voice.model.UserModel(
+                                            userId = userId,
+                                            email = email.trim(),
+                                            fullName = fullName.trim()
+                                        )
+                                    ) { saved, saveMessage ->
+                                        if (saved) {
+                                            val loginIntent = Intent(this@SignUpActivity, LoginActivity::class.java).apply {
+                                                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                                            }
+                                            startActivity(loginIntent)
+                                            finish()
+                                        } else {
+                                            Toast.makeText(this@SignUpActivity, "Account created, but profile save failed: $saveMessage", Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                } else {
+                                    Toast.makeText(this@SignUpActivity, "Sign up failed: $message", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        }
                     },
                     onLoginClick = {
-                        finish()
+                        val intent = Intent(this@SignUpActivity, LoginActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        }
+                        startActivity(intent)
                     }
                 )
             }
@@ -396,7 +426,8 @@ fun SignUpScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 24.dp),
+                    .padding(bottom = 24.dp)
+                    .clickable { onLoginClick() },
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -409,8 +440,7 @@ fun SignUpScreen(
                     text = "Login",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Primary,
-                    modifier = Modifier.clickable { onLoginClick() }
+                    color = Primary
                 )
             }
         }
