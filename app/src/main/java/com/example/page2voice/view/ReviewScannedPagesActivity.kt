@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -63,8 +64,10 @@ class ReviewScannedPagesActivity : ComponentActivity() {
 
         setContent {
             Page2VoiceTheme {
+                var isSaving by remember { mutableStateOf(false) }
                 ReviewScannedPagesScreen(
                     viewModel = viewModel,
+                    isSaving = isSaving,
                     onBack = { finish() },
                     onRetakePage = { pageIndex ->
                         startActivity(
@@ -82,7 +85,18 @@ class ReviewScannedPagesActivity : ComponentActivity() {
                         )
                     },
                     onContinue = {
-                        startActivity(Intent(this, SelectLanguageActivity::class.java))
+                        isSaving = true
+                        viewModel.saveSession { success, message, docId ->
+                            isSaving = false
+                            if (success && docId != null) {
+                                startActivity(
+                                    Intent(this, SelectLanguageActivity::class.java)
+                                        .putExtra("documentId", docId)
+                                )
+                            } else {
+                                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                            }
+                        }
                     }
                 )
             }
@@ -93,6 +107,7 @@ class ReviewScannedPagesActivity : ComponentActivity() {
 @Composable
 fun ReviewScannedPagesScreen(
     viewModel: ScanViewModel = remember { ScanViewModel(ScanRepoImpl()) },
+    isSaving: Boolean = false,
     onBack: () -> Unit = {},
     onRetakePage: (Int) -> Unit = {},
     onAddPage: () -> Unit = {},
@@ -299,14 +314,22 @@ fun ReviewScannedPagesScreen(
 
                         Button(
                             onClick = onContinue,
-                            enabled = pages.isNotEmpty(),
+                            enabled = pages.isNotEmpty() && !isSaving,
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary),
                             modifier = Modifier.weight(1f).height(48.dp)
                         ) {
-                            Text(if (pages.size == 1) "Continue (1 Page)" else "Continue (${pages.size} Pages)", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                            Spacer(Modifier.width(6.dp))
-                            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, modifier = Modifier.size(20.dp))
+                            if (isSaving) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            } else {
+                                Text(if (pages.size == 1) "Continue (1 Page)" else "Continue (${pages.size} Pages)", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.width(6.dp))
+                                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, modifier = Modifier.size(20.dp))
+                            }
                         }
                     }
                 }
