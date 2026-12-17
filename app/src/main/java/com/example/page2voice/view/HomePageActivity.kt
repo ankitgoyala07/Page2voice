@@ -124,7 +124,7 @@ fun HomepageBody(initialTab: Int = 0) {
                         onClick = {
                             when (index) {
                                 0 -> selectedIndex = 0
-                                1 -> activity?.startActivity(Intent(activity, MyLibraryActivity::class.java))
+                                1 -> selectedIndex = 1
                                 2 -> selectedIndex = 2
                                 3 -> activity?.startActivity(Intent(activity, SettingsActivity::class.java))
                             }
@@ -165,23 +165,11 @@ fun HomepageBody(initialTab: Int = 0) {
                         viewModel.togglePlayPause(document)
                     }
                 )
-                1 -> LibraryPlaceholder()
+                1 -> MyLibraryBody()
                 2 -> ListeningHistoryScreen()
                 3 -> ProfilePlaceholder()
             }
         }
-    }
-}
-
-@Composable
-private fun LibraryPlaceholder() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Background),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("Library Screen", color = MainText)
     }
 }
 
