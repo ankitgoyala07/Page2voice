@@ -4,11 +4,13 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -62,6 +64,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +93,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.model.ScanSessionStore
 import com.example.page2voice.model.ScannedPage
+import com.example.page2voice.repository.DocumentRepoImpl
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.ui.theme.ReviewAddPageBorder
 import com.example.page2voice.ui.theme.ReviewAddPageIconBg
@@ -110,17 +114,46 @@ import com.example.page2voice.ui.theme.ScanDeleteRed
 import com.example.page2voice.ui.theme.ScanIndigoDark
 import com.example.page2voice.ui.theme.ScanIndigoPrimary
 import com.example.page2voice.ui.theme.ScanPageBackground
+import com.example.page2voice.viewmodel.ScanViewModel
+import com.example.page2voice.viewmodel.ScanViewModelFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class ReviewScannedPagesActivity : ComponentActivity() {
+
+    private val viewModel: ScanViewModel by viewModels {
+        ScanViewModelFactory(DocumentRepoImpl())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             Page2VoiceTheme {
+                val isSaving by viewModel.loading.observeAsState(false)
+                val error by viewModel.error.observeAsState()
+                val savedId by viewModel.savedDocumentId.observeAsState()
+
+                LaunchedEffect(error) {
+                    error?.let {
+                        Toast.makeText(this@ReviewScannedPagesActivity, it, Toast.LENGTH_LONG).show()
+                        viewModel.onErrorShown()
+                    }
+                }
+
+                LaunchedEffect(savedId) {
+                    savedId?.let { id ->
+                        startActivity(
+                            Intent(this@ReviewScannedPagesActivity, SelectLanguageActivity::class.java)
+                                .putExtra("extra_document_id", id)
+                        )
+                        viewModel.onNavigated()
+                    }
+                }
+
                 ReviewScannedPagesScreen(
+                    isSaving = isSaving,
                     onBack = { finish() },
                     onRetakePage = { pageIndex ->
                         startActivity(
@@ -137,9 +170,7 @@ class ReviewScannedPagesActivity : ComponentActivity() {
                             }
                         )
                     },
-                    onContinue = {
-                        startActivity(Intent(this, SelectLanguageActivity::class.java))
-                    }
+                    onContinue = { viewModel.saveSession() }
                 )
             }
         }
@@ -148,6 +179,7 @@ class ReviewScannedPagesActivity : ComponentActivity() {
 
 @Composable
 fun ReviewScannedPagesScreen(
+    isSaving: Boolean = false,
     onBack: () -> Unit = {},
     onRetakePage: (Int) -> Unit = {},
     onAddPage: () -> Unit = {},
@@ -625,7 +657,7 @@ fun ReviewScannedPagesScreen(
                         val totalCount = if (isPreview && pages.isEmpty()) 3 else pages.size
                         Button(
                             onClick = onContinue,
-                            enabled = pages.isNotEmpty() || isPreview,
+                            enabled = !isSaving && (pages.isNotEmpty() || isPreview),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = ScanIndigoPrimary,
@@ -637,17 +669,31 @@ fun ReviewScannedPagesScreen(
                                 .weight(1f)
                                 .height(48.dp)
                         ) {
+                            if (isSaving) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
                             Text(
-                                text = if (totalCount == 1) "Continue (1 Page)" else "Continue ($totalCount Pages)",
+                                text = when {
+                                    isSaving -> "Saving..."
+                                    totalCount == 1 -> "Continue (1 Page)"
+                                    else -> "Continue ($totalCount Pages)"
+                                },
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            Spacer(Modifier.width(6.dp))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp)
-                            )
+                            if (!isSaving) {
+                                Spacer(Modifier.width(6.dp))
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
                     }
                 }
