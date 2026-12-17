@@ -71,11 +71,6 @@ fun HomeScreen(
                 color = Primary,
                 style = MaterialTheme.typography.bodySmall
             )
-            Text(
-                text = "● Ready to Listen",
-                color = SecondaryText,
-                style = MaterialTheme.typography.bodySmall
-            )
         }
 
         Spacer(modifier = Modifier.height(Dimens.sm))
@@ -191,7 +186,7 @@ private fun HomeActionCard(
 }
 
 @Composable
-private fun HomeDocumentCardItem(
+fun HomeDocumentCardItem(
     document: DocumentCard,
     onClick: () -> Unit = {}
 ) {
