@@ -45,7 +45,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.page2voice.model.ScannedPage
+import com.example.page2voice.model.ScannedPageModel
 import com.example.page2voice.repository.ScanRepoImpl
 import com.example.page2voice.ui.theme.*
 import com.example.page2voice.utils.DocumentCameraController
@@ -114,7 +114,7 @@ fun ScanDocumentScreen(
     var shutterFlash by remember { mutableStateOf(false) }
     var cameraReady by remember { mutableStateOf(false) }
     var cameraError by remember { mutableStateOf<String?>(null) }
-    var zoomPage by remember { mutableStateOf<ScannedPage?>(null) }
+    var zoomPage by remember { mutableStateOf<ScannedPageModel?>(null) }
 
     var hasCameraPermission by remember {
         mutableStateOf(

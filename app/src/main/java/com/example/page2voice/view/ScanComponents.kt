@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.page2voice.model.ScannedPage
+import com.example.page2voice.model.ScannedPageModel
 import com.example.page2voice.repository.ScanRepoImpl
 import com.example.page2voice.ui.theme.*
 import kotlinx.coroutines.Dispatchers
@@ -62,7 +62,7 @@ internal fun ScanCornerBrackets(modifier: Modifier = Modifier) {
 
 @Composable
 internal fun ScanThumbnailCard(
-    page: ScannedPage,
+    page: ScannedPageModel,
     pageNumber: Int,
     selected: Boolean,
     onSelect: () -> Unit,
@@ -115,7 +115,7 @@ internal fun ScanThumbnailCard(
 }
 
 @Composable
-internal fun ScanZoomDialog(page: ScannedPage, onDismiss: () -> Unit) {
+internal fun ScanZoomDialog(page: ScannedPageModel, onDismiss: () -> Unit) {
     val fullBitmap by produceState<Bitmap?>(null, page.filePath, page.rotationDegrees) {
         value = withContext(Dispatchers.IO) {
             ScanRepoImpl.decodeScaledBitmap(page.filePath, 1600, page.rotationDegrees)

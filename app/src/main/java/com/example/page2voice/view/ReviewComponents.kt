@@ -29,7 +29,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.page2voice.model.ScannedPage
+import com.example.page2voice.model.ScannedPageModel
 import com.example.page2voice.repository.ScanRepoImpl
 import com.example.page2voice.ui.theme.*
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +75,7 @@ internal fun ReviewToolButton(
 
 @Composable
 internal fun ReviewThumbnailCard(
-    page: ScannedPage,
+    page: ScannedPageModel,
     pageNumber: Int,
     selected: Boolean,
     onClick: () -> Unit

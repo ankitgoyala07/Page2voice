@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.example.page2voice.model.AppSettingsState
+import com.example.page2voice.model.SettingsModel
 import com.example.page2voice.model.UserModel
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
@@ -26,7 +26,7 @@ class SettingsRepoImpl(private val context: Context) : SettingsRepo {
         val fontSizeOptions = listOf("Small (14sp)", "Medium (16sp)", "Large (18sp)", "Extra Large (20sp)")
         val voiceOptions = listOf("Natural James (US)", "Clara Warm (UK)", "Aarav Clear (IN)", "Maya Studio (US)")
 
-        var state by mutableStateOf(AppSettingsState())
+        var state by mutableStateOf(SettingsModel())
             private set
 
         private var loaded = false
@@ -34,7 +34,7 @@ class SettingsRepoImpl(private val context: Context) : SettingsRepo {
         fun load(context: Context) {
             if (loaded) return
             val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            state = AppSettingsState(
+            state = SettingsModel(
                 fullName = prefs.getString(KEY_FULL_NAME, "Manish Maharjan") ?: "Manish Maharjan",
                 email = prefs.getString(KEY_EMAIL, "manish@example.com") ?: "manish@example.com",
                 isPro = true,
@@ -52,12 +52,12 @@ class SettingsRepoImpl(private val context: Context) : SettingsRepo {
     private val scanRepo: ScanRepo = ScanRepoImpl()
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    override fun getSettings(): AppSettingsState {
+    override fun getSettings(): SettingsModel {
         load(context)
         return state
     }
 
-    override fun syncFirebaseProfile(callback: (AppSettingsState) -> Unit) {
+    override fun syncFirebaseProfile(callback: (SettingsModel) -> Unit) {
         load(context)
         val user = runCatching { auth.currentUser }.getOrNull()
         if (user == null) {
@@ -170,6 +170,6 @@ class SettingsRepoImpl(private val context: Context) : SettingsRepo {
         scanRepo.clearAll()
         prefs.edit().clear().apply()
         loaded = false
-        state = AppSettingsState()
+        state = SettingsModel()
     }
 }

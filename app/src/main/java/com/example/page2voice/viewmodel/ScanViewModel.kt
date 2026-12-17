@@ -5,15 +5,15 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
-import com.example.page2voice.model.ScannedPage
+import com.example.page2voice.model.ScannedPageModel
 import com.example.page2voice.repository.ScanRepo
 
 class ScanViewModel(val repo: ScanRepo) : ViewModel() {
 
-    val pages: SnapshotStateList<ScannedPage> get() = repo.getPages()
+    val pages: SnapshotStateList<ScannedPageModel> get() = repo.getPages()
 
     fun addCapturedFile(filePath: String, retakeIndex: Int = -1): Int {
-        val newPage = ScannedPage(filePath = filePath)
+        val newPage = ScannedPageModel(filePath = filePath)
         return if (retakeIndex in pages.indices) {
             repo.replacePageAt(retakeIndex, newPage)
             retakeIndex

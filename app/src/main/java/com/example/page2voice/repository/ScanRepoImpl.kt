@@ -7,7 +7,7 @@ import android.graphics.Matrix
 import android.net.Uri
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
-import com.example.page2voice.model.ScannedPage
+import com.example.page2voice.model.ScannedPageModel
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
@@ -15,7 +15,7 @@ import java.util.UUID
 class ScanRepoImpl : ScanRepo {
 
     companion object {
-        private val sharedPages = mutableStateListOf<ScannedPage>()
+        private val sharedPages = mutableStateListOf<ScannedPageModel>()
 
         fun createOutputFile(context: Context): File {
             val dir = File(context.cacheDir, "scanned_pages").apply { mkdirs() }
@@ -57,14 +57,14 @@ class ScanRepoImpl : ScanRepo {
         }
     }
 
-    override fun getPages(): SnapshotStateList<ScannedPage> = sharedPages
+    override fun getPages(): SnapshotStateList<ScannedPageModel> = sharedPages
 
-    override fun addPage(page: ScannedPage): Int {
+    override fun addPage(page: ScannedPageModel): Int {
         sharedPages.add(page)
         return sharedPages.lastIndex
     }
 
-    override fun replacePageAt(index: Int, newPage: ScannedPage) {
+    override fun replacePageAt(index: Int, newPage: ScannedPageModel) {
         if (index in sharedPages.indices) {
             val old = sharedPages[index]
             sharedPages[index] = newPage
@@ -102,13 +102,13 @@ class ScanRepoImpl : ScanRepo {
         toDelete.forEach { runCatching { File(it.filePath).delete() } }
     }
 
-    override fun saveBitmap(context: Context, bitmap: Bitmap): ScannedPage {
+    override fun saveBitmap(context: Context, bitmap: Bitmap): ScannedPageModel {
         val file = createOutputFile(context)
         FileOutputStream(file).use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, 92, out) }
-        return ScannedPage(filePath = file.absolutePath)
+        return ScannedPageModel(filePath = file.absolutePath)
     }
 
-    override fun copyUri(context: Context, uri: Uri): ScannedPage? {
+    override fun copyUri(context: Context, uri: Uri): ScannedPageModel? {
         return try {
             val file = createOutputFile(context)
             context.contentResolver.openInputStream(uri)?.use { input ->
@@ -118,7 +118,7 @@ class ScanRepoImpl : ScanRepo {
                 file.delete()
                 return null
             }
-            ScannedPage(filePath = file.absolutePath)
+            ScannedPageModel(filePath = file.absolutePath)
         } catch (_: Exception) {
             null
         }

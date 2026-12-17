@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.page2voice.model.AppSettingsState
+import com.example.page2voice.model.SettingsModel
 import com.example.page2voice.repository.SettingsRepoImpl
 import com.example.page2voice.ui.theme.*
 import com.example.page2voice.utils.VoicePreviewManager
@@ -56,6 +56,7 @@ class SettingsActivity : ComponentActivity() {
             Page2VoiceTheme {
                 SettingsScreen(
                     settings = viewModel.settings,
+                    initials = viewModel.getInitials(),
                     onBack = { finish() },
                     onUpdateProfile = { name, email ->
                         viewModel.updateProfile(name, email) { _, _ -> }
@@ -114,7 +115,8 @@ private enum class SettingsDialogType {
 
 @Composable
 fun SettingsScreen(
-    settings: AppSettingsState = AppSettingsState(),
+    settings: SettingsModel = SettingsModel(),
+    initials: String = "MM",
     onBack: () -> Unit = {},
     onUpdateProfile: (String, String) -> Unit = { _, _ -> },
     onUpdateLanguage: (String) -> Unit = {},
@@ -215,7 +217,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(56.dp).clip(CircleShape).background(SettingsAvatarBg),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(settings.initials, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ScanIndigoDark)
+                                Text(initials, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ScanIndigoDark)
                             }
                             Spacer(Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
@@ -365,6 +367,6 @@ private fun SettingRow(
 @Composable
 private fun SettingsScreenPreview() {
     Page2VoiceTheme(dynamicColor = false) {
-        SettingsScreen(settings = AppSettingsState())
+        SettingsScreen(settings = SettingsModel(), initials = "MM")
     }
 }
