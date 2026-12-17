@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.page2voice.model.ScannedPage
-import com.example.page2voice.repository.ScanSessionStore
+import com.example.page2voice.repository.ScanRepoImpl
 import com.example.page2voice.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -70,7 +70,7 @@ internal fun ScanThumbnailCard(
 ) {
     val thumb by produceState<Bitmap?>(null, page.filePath, page.rotationDegrees) {
         value = withContext(Dispatchers.IO) {
-            ScanSessionStore.decodeScaledBitmap(page.filePath, 260, page.rotationDegrees)
+            ScanRepoImpl.decodeScaledBitmap(page.filePath, 260, page.rotationDegrees)
         }
     }
 
@@ -118,7 +118,7 @@ internal fun ScanThumbnailCard(
 internal fun ScanZoomDialog(page: ScannedPage, onDismiss: () -> Unit) {
     val fullBitmap by produceState<Bitmap?>(null, page.filePath, page.rotationDegrees) {
         value = withContext(Dispatchers.IO) {
-            ScanSessionStore.decodeScaledBitmap(page.filePath, 1600, page.rotationDegrees)
+            ScanRepoImpl.decodeScaledBitmap(page.filePath, 1600, page.rotationDegrees)
         }
     }
 
