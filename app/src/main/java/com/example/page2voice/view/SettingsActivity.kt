@@ -33,7 +33,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.model.AppSettingsState
-import com.example.page2voice.repository.AppSettingsStore
 import com.example.page2voice.repository.SettingsRepoImpl
 import com.example.page2voice.ui.theme.*
 import com.example.page2voice.utils.VoicePreviewManager
@@ -294,10 +293,10 @@ fun SettingsScreen(
             dialog = SettingsDialogType.None
             scope.launch { snackbar.showSnackbar("Profile updated") }
         }
-        SettingsDialogType.Language -> SingleChoiceSettingsDialog("App Language", AppSettingsStore.languageOptions, settings.appLanguage, { dialog = SettingsDialogType.None }) {
+        SettingsDialogType.Language -> SingleChoiceSettingsDialog("App Language", SettingsRepoImpl.languageOptions, settings.appLanguage, { dialog = SettingsDialogType.None }) {
             onUpdateLanguage(it); dialog = SettingsDialogType.None
         }
-        SettingsDialogType.Theme -> SingleChoiceSettingsDialog("Reading Theme", AppSettingsStore.themeOptions, settings.readingTheme, { dialog = SettingsDialogType.None }) {
+        SettingsDialogType.Theme -> SingleChoiceSettingsDialog("Reading Theme", SettingsRepoImpl.themeOptions, settings.readingTheme, { dialog = SettingsDialogType.None }) {
             onUpdateTheme(it); dialog = SettingsDialogType.None
         }
         SettingsDialogType.FontSize -> FontSizePickerDialog(settings.readingFontSize, { dialog = SettingsDialogType.None }) {
