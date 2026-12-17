@@ -22,7 +22,7 @@ import android.util.Size
 import android.view.Surface
 import android.view.TextureView
 import android.view.WindowManager
-import com.example.page2voice.repository.ScanSessionStore
+import com.example.page2voice.repository.ScanRepoImpl
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -325,7 +325,7 @@ class DocumentCameraController(
     private fun captureFromTextureFallback(): File? {
         val bmp = textureView?.bitmap ?: return null
         return try {
-            val file = ScanSessionStore.createOutputFile(context)
+            val file = ScanRepoImpl.createOutputFile(context)
             FileOutputStream(file).use { out ->
                 bmp.compress(Bitmap.CompressFormat.JPEG, 92, out)
             }
@@ -337,7 +337,7 @@ class DocumentCameraController(
     }
 
     private fun saveOrientedJpeg(bytes: ByteArray): File {
-        val file = ScanSessionStore.createOutputFile(context)
+        val file = ScanRepoImpl.createOutputFile(context)
         val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
         if (decoded == null) {
             FileOutputStream(file).use { it.write(bytes) }
