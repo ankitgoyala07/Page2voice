@@ -2,7 +2,7 @@ package com.example.page2voice.view
 
 import android.content.Intent
 import android.os.Bundle
-import com.example.page2voice.repository.ScanSessionStore
+import com.example.page2voice.repository.ScanRepoImpl
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -74,7 +74,7 @@ class SelectLanguageActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Page2VoiceTheme {
-                val scannedCount = ScanSessionStore.pages.size.takeIf { it > 0 } ?: 3
+                val scannedCount = ScanRepoImpl().getPages().size.takeIf { it > 0 } ?: 3
                 SelectLanguageBody(
                     pageCount = scannedCount,
                     onBackClick = { finish() },
