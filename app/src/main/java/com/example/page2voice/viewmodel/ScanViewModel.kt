@@ -17,10 +17,14 @@ import com.example.page2voice.repository.ScanRepoImpl
 
 class ScanViewModel(
     val scanRepo: ScanRepo = ScanRepoImpl(),
-    val documentRepo: DocumentRepo = DocumentRepoImpl()
+    private val documentRepo: DocumentRepo? = null
 ) : ViewModel() {
 
     constructor(repo: DocumentRepo) : this(ScanRepoImpl(), repo)
+
+    private val activeDocumentRepo: DocumentRepo by lazy {
+        documentRepo ?: DocumentRepoImpl()
+    }
 
     val pages: SnapshotStateList<ScannedPageModel> get() = scanRepo.getPages()
 
@@ -96,7 +100,7 @@ class ScanViewModel(
         scanRepo.decodeBitmap(filePath, maxDimension, rotationDegrees)
 
     // Firebase document actions
-    fun saveSession() {
+    fun saveSession(onResult: (Boolean, String, String?) -> Unit = { _, _, _ -> }) {
         if (_loading.value == true || pages.isEmpty()) return
         _loading.value = true
 
@@ -104,19 +108,20 @@ class ScanViewModel(
             PageModel(pageIndex = i, imagePath = p.filePath, rotation = p.rotationDegrees)
         }
 
-        documentRepo.createDocument(DocumentModel(), pageModels) { success, msg, docId ->
+        activeDocumentRepo.createDocument(DocumentModel(), pageModels) { success, msg, docId ->
             _loading.value = false
             if (success) {
                 _savedDocumentId.value = docId
             } else {
                 _error.value = msg
             }
+            onResult(success, msg, docId)
         }
     }
 
     fun getPages(documentId: String) {
         _loading.value = true
-        documentRepo.getPages(documentId) { success, msg, list ->
+        activeDocumentRepo.getPages(documentId) { success, msg, list ->
             _loading.value = false
             if (success) {
                 _documentPages.value = list
@@ -128,7 +133,7 @@ class ScanViewModel(
     }
 
     fun saveLanguage(documentId: String, language: String, callback: (Boolean, String) -> Unit) {
-        documentRepo.updateLanguage(documentId, language, callback)
+        activeDocumentRepo.updateLanguage(documentId, language, callback)
     }
 
     fun onNavigated() { _savedDocumentId.value = null }
