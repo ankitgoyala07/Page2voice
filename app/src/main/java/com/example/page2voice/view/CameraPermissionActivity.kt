@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.page2voice.R
-import com.example.page2voice.repository.ScanSessionStore
+import com.example.page2voice.repository.ScanRepoImpl
 import com.example.page2voice.ui.theme.*
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 
@@ -110,9 +110,10 @@ private fun ScanDocumentScreen(onBack: () -> Unit) {
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
-            val page = ScanSessionStore.copyUriAsPage(context, uri)
+            val scanRepo = ScanRepoImpl()
+            val page = scanRepo.copyUri(context, uri)
             if (page != null) {
-                ScanSessionStore.addPage(page)
+                scanRepo.addPage(page)
                 context.startActivity(Intent(context, ReviewScannedPagesActivity::class.java))
                 activity?.finish()
             }
