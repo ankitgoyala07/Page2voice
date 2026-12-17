@@ -26,7 +26,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.page2voice.repository.AppSettingsStore
+import com.example.page2voice.repository.SettingsRepoImpl
 import com.example.page2voice.ui.theme.*
 
 @Composable
@@ -97,7 +97,7 @@ internal fun FontSizePickerDialog(
                 ) {
                     Text("The quick brown fox reads every page clearly.", fontFamily = FontFamily.Serif, fontSize = previewSp, color = SettingsTitleText)
                 }
-                AppSettingsStore.fontSizeOptions.forEach { option ->
+                SettingsRepoImpl.fontSizeOptions.forEach { option ->
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable { current = option }.padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -129,7 +129,7 @@ internal fun VoicePickerDialog(
         title = { Text("Default Voice", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AppSettingsStore.voiceOptions.forEach { option ->
+                SettingsRepoImpl.voiceOptions.forEach { option ->
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable { current = option }.padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
