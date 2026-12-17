@@ -3,6 +3,7 @@ package com.example.page2voice.view
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import com.example.page2voice.repository.ScanRepoImpl
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -60,7 +61,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.page2voice.model.ScanSessionStore
 import com.example.page2voice.repository.DocumentRepoImpl
 import com.example.page2voice.ui.theme.Border
 import com.example.page2voice.ui.theme.MainText
@@ -91,8 +91,7 @@ class SelectLanguageActivity : ComponentActivity() {
                     factory = ScanViewModelFactory(DocumentRepoImpl())
                 )
                 var saving by remember { mutableStateOf(false) }
-                val scannedCount = ScanSessionStore.pages.size.takeIf { it > 0 } ?: 3
-
+                val scannedCount = ScanRepoImpl().getPages().size.takeIf { it > 0 } ?: 3
                 SelectLanguageBody(
                     pageCount = scannedCount,
                     isSaving = saving,

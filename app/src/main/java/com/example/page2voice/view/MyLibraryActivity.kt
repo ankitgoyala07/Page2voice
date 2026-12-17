@@ -155,7 +155,9 @@ fun MyLibraryBody() {
                         onClick = {
                             when (index) {
                                 0 -> activity?.startActivity(Intent(activity, HomePageActivity::class.java))
-                                2 -> activity?.startActivity(Intent(activity, ListeningHistoryActivity::class.java))
+                                2 -> activity?.startActivity(
+                                    Intent(activity, HomePageActivity::class.java).putExtra("selected_tab", 2)
+                                )
                                 3 -> activity?.startActivity(Intent(activity, SettingsActivity::class.java))
                             }
                         }
