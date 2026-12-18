@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.page2voice.R
-import com.example.page2voice.model.ScanSessionStore
+import com.example.page2voice.repository.ScanRepoImpl
 import com.example.page2voice.ui.theme.*
 
 class CameraPermissionActivity : ComponentActivity() {
@@ -103,9 +103,10 @@ private fun CameraPermissionScreen(onBack: () -> Unit) {
         ActivityResultContracts.GetMultipleContents()
     ) { uris: List<Uri> ->
         if (uris.isNotEmpty()) {
-            uris.mapNotNull { ScanSessionStore.copyUriAsPage(context, it) }
-                .forEach { ScanSessionStore.addPage(it) }
-            if (ScanSessionStore.pages.isNotEmpty()) {
+            val scanRepo = ScanRepoImpl()
+            uris.mapNotNull { scanRepo.copyUri(context, it) }
+                .forEach { scanRepo.addPage(it) }
+            if (scanRepo.getPages().isNotEmpty()) {
                 context.startActivity(Intent(context, ReviewScannedPagesActivity::class.java))
                 activity?.finish()
             }

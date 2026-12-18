@@ -7,10 +7,12 @@ local.properties
 # Android Studio
 .idea/caches/
 .idea/libraries/
+.idea/modules/
 .idea/modules.xml
 .idea/workspace.xml
 .idea/navEditor.xml
 .idea/assetWizardSettings.xml
+.idea/deploymentTargetSelector.xml
 
 # Build outputs
 build/
@@ -28,5 +30,3 @@ captures/
 
 # IntelliJ
 *.iml
-.idea/deploymentTargetSelector.xml
-.idea/modules/

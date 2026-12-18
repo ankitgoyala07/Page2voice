@@ -112,13 +112,6 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".view.ListeningHistoryActivity"
-            android:exported="false"
-            android:label="@string/title_activity_listening_history"
-            android:theme="@style/Theme.Page2Voice"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
             android:name=".view.AiStudyToolsActivity"
             android:exported="false"
             android:label="@string/title_activity_ai_study_tools"

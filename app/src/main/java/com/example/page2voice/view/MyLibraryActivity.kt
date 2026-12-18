@@ -1,12 +1,7 @@
 package com.example.page2voice.view
 
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
-import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -25,35 +20,31 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.UploadFile
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,13 +54,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.page2voice.R
-import com.example.page2voice.ui.theme.Accent
+import com.example.page2voice.model.LibraryDocument
+import com.example.page2voice.repository.LibraryDocumentRepository
 import com.example.page2voice.ui.theme.Background
 import com.example.page2voice.ui.theme.Border
 import com.example.page2voice.ui.theme.ChipBackground
@@ -95,72 +86,53 @@ class MyLibraryActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyLibraryBody() {
-    val activity = LocalActivity.current
+    val isPreview = LocalInspectionMode.current
+    val repository = remember(isPreview) {
+        if (isPreview) null else LibraryDocumentRepository()
+    }
     var selectedFilter by remember { mutableIntStateOf(0) }
-    var selectedNavIndex by remember { mutableIntStateOf(1) }
     var isPlaying by remember { mutableStateOf(true) }
+    var documents by remember { mutableStateOf<List<LibraryDocument>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(!isPreview) }
+    var libraryError by remember { mutableStateOf<String?>(null) }
+    var showCreateDialog by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<LibraryDocument?>(null) }
+    var newTitle by remember { mutableStateOf("") }
+    var newAuthor by remember { mutableStateOf("") }
+    var createError by remember { mutableStateOf<String?>(null) }
     val filters = listOf("All", "PDFs", "Scanned", "Summary")
 
-    val bottomNavItems = listOf(
-        BottomNavItem("Home", Icons.Default.Home),
-        BottomNavItem("Library", Icons.Default.Book),
-        BottomNavItem("History", Icons.Default.History),
-        BottomNavItem("Profile", Icons.Default.Person)
-    )
+    DisposableEffect(repository) {
+        val subscription = repository?.observeDocuments(
+            onDocumentsChanged = { updatedDocuments ->
+                documents = updatedDocuments
+                isLoading = false
+                libraryError = null
+            },
+            onError = { message ->
+                libraryError = message
+                isLoading = false
+            }
+        )
+        onDispose {
+            if (subscription != null) repository?.removeObserver(subscription)
+        }
+    }
 
     Scaffold(
         containerColor = Background,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Background,
-                    titleContentColor = MainText,
-                    navigationIconContentColor = Color.Unspecified
-                ),
-                title = {
-                    Text("Page2Voice")
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    newTitle = ""
+                    newAuthor = ""
+                    createError = null
+                    showCreateDialog = true
                 },
-                navigationIcon = {
-                    IconButton(onClick = {
-                        activity?.finish()
-                    }) {
-                        Icon(
-                            painter = painterResource(R.drawable.p2v_logo),
-                            contentDescription = "Logo",
-                            tint = Color.Unspecified
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = {}) {
-                        Icon(Icons.Default.Notifications, contentDescription = "Notification")
-                    }
-                    IconButton(onClick = {
-                        activity?.startActivity(Intent(activity, SettingsActivity::class.java))
-                    }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
-                    }
-                }
-            )
-        },
-        bottomBar = {
-            NavigationBar(
-                containerColor = Surface
+                containerColor = Primary,
+                contentColor = Color.White
             ) {
-                bottomNavItems.forEachIndexed { index, item ->
-                    NavigationBarItem(
-                        icon = { Icon(item.icon, contentDescription = item.label) },
-                        label = { Text(item.label) },
-                        selected = selectedNavIndex == index,
-                        onClick = {
-                            when (index) {
-                                0 -> activity?.startActivity(Intent(activity, HomePageActivity::class.java))
-                                2 -> activity?.startActivity(Intent(activity, ListeningHistoryActivity::class.java))
-                                3 -> activity?.startActivity(Intent(activity, SettingsActivity::class.java))
-                            }
-                        }
-                    )
-                }
+                Icon(Icons.Default.Add, contentDescription = "Create library entry")
             }
         }
     ) { innerPadding ->
@@ -247,55 +219,39 @@ fun MyLibraryBody() {
             }
 
             // Book Cards List
-            LibraryBookCard("Deep Work", "Cal Newport", "DEEPW\nORK", "Now Playing", "Today, 10:45 AM", "18m left", 68, true)
-            Spacer(modifier = Modifier.height(12.dp))
-            LibraryBookCard("Atomic Habits", "James Clear", "ATOMIC\nHABITS", "PDF", "Yesterday", "34m left", 42, false)
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Action Buttons (Scan Document / Upload PDF)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
             ) {
-                Button(
-                    onClick = {
-                        activity?.let { act ->
-                            val hasCamera = ContextCompat.checkSelfPermission(
-                                act,
-                                Manifest.permission.CAMERA
-                            ) == PackageManager.PERMISSION_GRANTED
-                            val target = if (hasCamera) {
-                                ScanDocumentActivity::class.java
-                            } else {
-                                CameraPermissionActivity::class.java
+                if (isLoading) {
+                    Text("Loading your library…", color = SecondaryText, fontSize = 13.sp)
+                } else {
+                    libraryError?.let { message ->
+                        Text(
+                            text = message,
+                            color = SecondaryText,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+                    if (documents.isEmpty() && libraryError == null) {
+                        Text(
+                            text = "Your library is empty. Tap + to create an entry.",
+                            color = SecondaryText,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(vertical = 12.dp)
+                        )
+                    } else {
+                        documents.forEach { document ->
+                            LibraryBookCard(document = document) {
+                                pendingDelete = document
                             }
-                            act.startActivity(Intent(act, target))
+                            Spacer(modifier = Modifier.height(12.dp))
                         }
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(Dimens.buttonHeight),
-                    shape = RoundedCornerShape(Dimens.buttonRadius),
-                    colors = ButtonDefaults.buttonColors(containerColor = Primary)
-                ) {
-                    Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(" Scan Document", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                }
-
-                OutlinedButton(
-                    onClick = {},
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(Dimens.buttonHeight),
-                    shape = RoundedCornerShape(Dimens.buttonRadius)
-                ) {
-                    Icon(Icons.Default.UploadFile, contentDescription = null, tint = Primary, modifier = Modifier.size(18.dp))
-                    Text(" Upload PDF", color = Primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
-
-            Spacer(modifier = Modifier.weight(1f))
 
             // Now Playing Bar
             Row(
@@ -350,25 +306,92 @@ fun MyLibraryBody() {
             }
         }
     }
+
+    if (showCreateDialog) {
+        AlertDialog(
+            onDismissRequest = { showCreateDialog = false },
+            title = { Text("Create library entry") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = newTitle,
+                        onValueChange = { newTitle = it },
+                        label = { Text("Title") },
+                        singleLine = true
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = newAuthor,
+                        onValueChange = { newAuthor = it },
+                        label = { Text("Author (optional)") },
+                        singleLine = true
+                    )
+                    createError?.let { error ->
+                        Text(
+                            text = error,
+                            color = SecondaryText,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = newTitle.isNotBlank(),
+                    onClick = {
+                        repository?.createDocument(newTitle, newAuthor) { success, message ->
+                            if (success) {
+                                showCreateDialog = false
+                                createError = null
+                            } else {
+                                createError = message
+                            }
+                        }
+                    }
+                ) { Text("Create") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCreateDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    pendingDelete?.let { document ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("Delete library entry?") },
+            text = { Text("\"${document.title}\" will be removed from your library.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        repository?.deleteDocument(document.id) { success, message ->
+                            if (!success) libraryError = message
+                            pendingDelete = null
+                        }
+                    }
+                ) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) { Text("Cancel") }
+            }
+        )
+    }
 }
 
 @Composable
 private fun LibraryBookCard(
-    title: String,
-    author: String,
-    cover: String,
-    badge: String,
-    time: String,
-    left: String,
-    progress: Int,
-    playing: Boolean
+    document: LibraryDocument,
+    onDelete: () -> Unit
 ) {
+    var menuExpanded by remember(document.id) { mutableStateOf(false) }
+    val cover = document.title.split(Regex("\\s+")).take(2).joinToString("\n") { it.take(7).uppercase() }
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.cardRadius))
             .background(Surface)
-            .border(1.dp, if (playing) Accent else Border, RoundedCornerShape(Dimens.cardRadius))
+            .border(1.dp, Border, RoundedCornerShape(Dimens.cardRadius))
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -390,17 +413,35 @@ private fun LibraryBookCard(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MainText)
-                        Text(author, fontSize = 13.sp, color = SecondaryText)
+                        Text(document.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MainText)
+                        if (document.author.isNotBlank()) {
+                            Text(document.author, fontSize = 13.sp, color = SecondaryText)
+                        }
                     }
-                    Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = SecondaryText)
+                    Box {
+                        IconButton(onClick = { menuExpanded = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = SecondaryText)
+                        }
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Delete") },
+                                onClick = {
+                                    menuExpanded = false
+                                    onDelete()
+                                }
+                            )
+                        }
+                    }
                 }
                 Row(
                     modifier = Modifier.padding(top = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = badge,
+                        text = "Document",
                         modifier = Modifier
                             .clip(RoundedCornerShape(5.dp))
                             .background(ChipBackground)
@@ -409,7 +450,7 @@ private fun LibraryBookCard(
                         color = Primary,
                         fontWeight = FontWeight.Medium
                     )
-                    Text("  ◷  $time", fontSize = 11.sp, color = SecondaryText)
+                    Text("  ◷  In your library", fontSize = 11.sp, color = SecondaryText)
                 }
                 Row(
                     modifier = Modifier
@@ -418,8 +459,8 @@ private fun LibraryBookCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("◖  $left", fontSize = 12.sp, color = if (playing) Accent else SecondaryText)
-                    Text("$progress%", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MainText)
+                    Text("Not started", fontSize = 12.sp, color = SecondaryText)
+                    Text("0%", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MainText)
                 }
             }
         }
@@ -433,10 +474,10 @@ private fun LibraryBookCard(
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(progress / 100f)
+                    .fillMaxWidth(0f)
                     .height(5.dp)
                     .clip(CircleShape)
-                    .background(if (playing) Accent else Primary)
+                    .background(Primary)
             )
         }
     }
