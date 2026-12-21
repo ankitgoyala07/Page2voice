@@ -63,7 +63,7 @@ fun OcrSuccessScreen(
     onReturnToLibrary: () -> Unit = {}
 ) {
     OcrPageScaffold {
-        OcrHeader(title = "Processing Document", onClose = onClose, showStepFirst = true)
+        OcrHeader(title = "Processing Document", onClose = onClose, stepNumber = 3, showStepFirst = true)
         Column(
             modifier = Modifier
                 .weight(1f)
