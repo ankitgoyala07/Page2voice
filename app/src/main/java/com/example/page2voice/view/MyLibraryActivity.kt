@@ -237,7 +237,7 @@ fun MyLibraryBody() {
                     }
                     if (documents.isEmpty() && libraryError == null) {
                         Text(
-                            text = "Your library is empty. Tap + to create an entry.",
+                            text = "Your library is empty.",
                             color = SecondaryText,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(vertical = 12.dp)
