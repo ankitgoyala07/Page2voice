@@ -253,57 +253,7 @@ fun MyLibraryBody() {
                 }
             }
 
-            // Now Playing Bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .clip(RoundedCornerShape(Dimens.cardRadius))
-                    .background(Surface)
-                    .border(1.dp, Border, RoundedCornerShape(Dimens.cardRadius))
-                    .padding(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.Book, contentDescription = null, tint = Color.White, modifier = Modifier.size(19.dp))
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 10.dp)
-                ) {
-                    Text("Deep Work – Ch. 4", color = MainText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    Text("Cal Newport • 18m left", color = SecondaryText, fontSize = 11.sp)
-                }
-                Text(
-                    text = "1.15x",
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(ChipBackground)
-                        .padding(horizontal = 7.dp, vertical = 4.dp),
-                    color = Primary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                IconButton(onClick = { isPlaying = !isPlaying }) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause" else "Play",
-                        tint = Color.White,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(Primary)
-                            .padding(8.dp)
-                            .size(20.dp)
-                    )
-                }
-            }
+
         }
     }
 
