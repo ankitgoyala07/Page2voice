@@ -100,7 +100,7 @@ internal fun OcrHeader(title: String, onClose: () -> Unit, showStepFirst: Boolea
 @Composable
 private fun StepBadge() {
     Text(
-        "Step 3 of 3",
+        "Step 1 of 3",
         modifier = Modifier
             .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(20.dp))
