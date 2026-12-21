@@ -1,21 +1,16 @@
+
 package com.example.page2voice.view
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material3.*
@@ -24,125 +19,210 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.page2voice.R
 import com.example.page2voice.ui.theme.*
-import kotlinx.coroutines.launch
-
-private data class ListeningBook(
-    val cover: Int,
-    val title: String,
-    val author: String,
-    val chapter: String,
-    val position: String,
-    val duration: String,
-    val percent: Int,
-    val lastHeard: String,
-    val listened: String
-)
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
-fun ListeningHistoryScreen(modifier: Modifier = Modifier) {
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    var menuOpen by remember { mutableStateOf(false) }
-    var selectedPeriod by remember { mutableStateOf("All-Time") }
-    var periodOpen by remember { mutableStateOf(false) }
-    val books = listOf(
-        ListeningBook(R.drawable.deep_work_cover, "Deep Work", "Cal Newport", "Chapter 3", "18:24", "45:10", 40, "Today, 8:45 AM", ""),
-        ListeningBook(R.drawable.atomic_habits_cover, "Atomic Habits", "James Clear", "Chapter 2", "34:12", "52:00", 65, "Yesterday, 6:15 PM", "1h 10 min listened")
-    )
+fun ListeningHistoryScreen(
+    modifier: Modifier = Modifier
+) {
+    var selectedPeriod by remember { mutableStateOf("All-Time")
+    }
 
-    Box(modifier.fillMaxSize().background(ListeningHistoryBackground)) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+    var periodOpen by remember { mutableStateOf(false)
+    }
+
+    // Empty until real listening data is connected.
+    val historyItems = emptyList<String>()
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(ListeningHistoryBackground)
+            .padding(16.dp)
+    ) {
+
+        // Listening Overview
+        ListeningOverviewCard(selectedPeriod = selectedPeriod,
+            periodOpen = periodOpen,
+            onPeriodClick = {
+                periodOpen = true
+            },
+            onPeriodSelect = { selectedPeriod = it
+                periodOpen = false
+            }
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // History heading
+        Surface(
+            color = ListeningHistoryPrimary,
+            shape = RoundedCornerShape(9.dp)
         ) {
-            OverviewCard(
-                selectedPeriod = selectedPeriod,
-                periodOpen = periodOpen,
-                onPeriodClick = { periodOpen = true },
-                onPeriodSelect = { selectedPeriod = it; periodOpen = false }
+            Text(
+                text = "All History (${historyItems.size})",
+                modifier = Modifier.padding(
+                    horizontal = 16.dp,
+                    vertical = 9.dp
+                ),
+                color = ListeningHistorySurface,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium
             )
-            Spacer(Modifier.height(20.dp))
-
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Surface(color = ListeningHistoryPrimary, shape = RoundedCornerShape(9.dp)) {
-                    Text("All History (12)", Modifier.padding(horizontal = 16.dp, vertical = 9.dp), color = ListeningHistorySurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                }
-                Spacer(Modifier.weight(1f))
-                Box {
-                    IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Default.MoreVert, "More options", tint = ListeningHistoryPrimaryDark)
-                    }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Clear history") },
-                            onClick = {
-                                menuOpen = false
-                                scope.launch { snackbar.showSnackbar("History controls are ready for UI preview") }
-                            }
-                        )
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(18.dp))
-            books.forEachIndexed { index, book ->
-                HistoryBookCard(book, index) { action ->
-                    scope.launch { snackbar.showSnackbar("$action: ${book.title}") }
-                }
-                Spacer(Modifier.height(14.dp))
-            }
         }
 
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // History list
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            if (historyItems.isEmpty()) {
+                item {
+                    EmptyListeningHistory()
+                }
+            } else {
+                items(historyItems) { item ->
+                    // Real document history cards will be
+                    // connected here when backend data is available.
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun OverviewCard(
+private fun ListeningOverviewCard(
     selectedPeriod: String,
     periodOpen: Boolean,
     onPeriodClick: () -> Unit,
     onPeriodSelect: (String) -> Unit
 ) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ListeningHistoryOverview).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(ListeningHistoryPrimary), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.ShowChart, null, tint = ListeningHistorySurface, modifier = Modifier.size(18.dp))
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(ListeningHistoryOverview)
+            .padding(16.dp)
+    ) {
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(ListeningHistoryPrimary),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.ShowChart,
+                    contentDescription = null,
+                    tint = ListeningHistorySurface,
+                    modifier = Modifier.size(18.dp)
+                )
             }
-            Spacer(Modifier.width(8.dp))
-            Text("Listening Overview", color = ListeningHistoryText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.weight(1f))
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Text(
+                text = "Listening Overview",
+                color = ListeningHistoryText,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Spacer(modifier = Modifier.weight(1f))
+
             Box {
-                Surface(onClick = onPeriodClick, color = ListeningHistorySoftPurple, shape = CircleShape) {
-                    Text(selectedPeriod, Modifier.padding(horizontal = 12.dp, vertical = 5.dp), color = ListeningHistoryPrimary, fontSize = 11.sp)
+                Surface(
+                    onClick = onPeriodClick,
+                    color = ListeningHistorySoftPurple,
+                    shape = CircleShape
+                ) {
+                    Text(
+                        text = selectedPeriod,
+                        modifier = Modifier.padding(
+                            horizontal = 12.dp,
+                            vertical = 5.dp
+                        ),
+                        color = ListeningHistoryPrimary,
+                        fontSize = 11.sp
+                    )
                 }
-                DropdownMenu(expanded = periodOpen, onDismissRequest = { onPeriodSelect(selectedPeriod) }) {
-                    listOf("All-Time", "This Week", "This Month").forEach { period ->
-                        DropdownMenuItem(text = { Text(period) }, onClick = { onPeriodSelect(period) })
+
+                DropdownMenu(
+                    expanded = periodOpen,
+                    onDismissRequest = {
+                        onPeriodSelect(selectedPeriod)
+                    }
+                ) {
+                    listOf(
+                        "All-Time",
+                        "This Week",
+                        "This Month"
+                    ).forEach { period ->
+
+                        DropdownMenuItem(
+                            text = {
+                                Text(period)
+                            },
+                            onClick = {
+                                onPeriodSelect(period)
+                            }
+                        )
                     }
                 }
             }
         }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            MetricTile(Icons.Default.Headphones, "Sessions", "28 Sessions", Modifier.weight(1f))
-            MetricTile(Icons.Default.Schedule, "Time Spent", "14h 35m", Modifier.weight(1f))
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            MetricTile(
+                icon = Icons.Default.Headphones,
+                label = "Sessions",
+                value = "0 Sessions",
+                modifier = Modifier.weight(1f)
+            )
+
+            MetricTile(
+                icon = Icons.Default.Schedule,
+                label = "Time Spent",
+                value = "0m",
+                modifier = Modifier.weight(1f)
+            )
         }
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            MetricTile(Icons.Default.History, "Recently Played", "Deep Work", Modifier.weight(1f), true)
-            MetricTile(Icons.Default.CalendarMonth, "Last Session", "Today, 8:45 AM", Modifier.weight(1f), true)
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            MetricTile(
+                icon = Icons.Default.History,
+                label = "Recently Played",
+                value = "—",
+                modifier = Modifier.weight(1f),
+                emphasis = true
+            )
+
+            MetricTile(
+                icon = Icons.Default.CalendarMonth,
+                label = "Last Session",
+                value = "—",
+                modifier = Modifier.weight(1f),
+                emphasis = true
+            )
         }
     }
 }
@@ -156,99 +236,88 @@ private fun MetricTile(
     emphasis: Boolean = false
 ) {
     Column(
-        modifier.height(70.dp).clip(RoundedCornerShape(12.dp)).background(ListeningHistorySurface).padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier = modifier
+            .height(70.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(ListeningHistorySurface)
+            .padding(
+                horizontal = 12.dp,
+                vertical = 10.dp
+            ),
         verticalArrangement = Arrangement.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = ListeningHistoryPrimary, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(label, color = ListeningHistorySecondaryText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = ListeningHistoryPrimary,
+                modifier = Modifier.size(14.dp)
+            )
+
+            Spacer(modifier = Modifier.width(4.dp))
+
+            Text(
+                text = label,
+                color = ListeningHistorySecondaryText,
+                fontSize = 11.sp,
+                maxLines = 1
+            )
         }
+
         Text(
-            value,
-            color = if (emphasis) ListeningHistoryPrimaryDark else ListeningHistoryText,
+            text = value,
+            color = if (emphasis) {
+                ListeningHistoryPrimaryDark
+            } else {
+                ListeningHistoryText
+            },
             fontSize = if (emphasis) 14.sp else 20.sp,
-            lineHeight = 22.sp,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            maxLines = 1
         )
     }
 }
 
 @Composable
-private fun HistoryBookCard(book: ListeningBook, index: Int, onAction: (String) -> Unit) {
-    var menuOpen by remember { mutableStateOf(false) }
+private fun EmptyListeningHistory() {
     Column(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(13.dp))
-            .background(ListeningHistorySurface)
-            .border(1.dp, ListeningHistoryBorder, RoundedCornerShape(13.dp))
-            .padding(16.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(book.cover), "${book.title} cover", Modifier.size(64.dp, 36.dp).clip(RoundedCornerShape(7.dp)))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(book.title, color = ListeningHistoryText, fontSize = 20.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(book.author, color = ListeningHistorySecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Box {
-                IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(30.dp)) {
-                    Icon(Icons.Default.MoreVert, "${book.title} options", tint = ListeningHistorySecondaryText, modifier = Modifier.size(20.dp))
-                }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    listOf("Open Document", "Remove from history").forEach { action ->
-                        DropdownMenuItem(text = { Text(action) }, onClick = { menuOpen = false; onAction(action) })
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        if (index != 0) {
-            Text("${book.lastHeard}   •   ${book.listened}", Modifier.padding(start = 76.dp), color = ListeningHistorySecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(10.dp))
-        }
-        Text("${book.chapter} • ${book.position} / ${book.duration} (${book.percent}%)", Modifier.padding(start = 76.dp), color = ListeningHistoryText, fontSize = 12.sp)
-        Spacer(Modifier.height(14.dp))
-        Box(Modifier.padding(start = 76.dp).fillMaxWidth().height(6.dp).clip(CircleShape).background(ListeningHistoryProgressTrack)) {
-            Box(
-                Modifier.fillMaxWidth(book.percent / 100f).fillMaxHeight().clip(CircleShape)
-                    .background(if (index == 0) ListeningHistoryTeal else ListeningHistoryPrimary)
-            )
-        }
-        Spacer(Modifier.height(24.dp))
-        HorizontalDivider(color = ListeningHistoryBorder)
-        Spacer(Modifier.height(11.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-                onClick = { onAction("Open Document") },
-                modifier = Modifier.weight(1f).height(38.dp),
-                contentPadding = PaddingValues(horizontal = 8.dp),
-                shape = RoundedCornerShape(9.dp),
-                border = BorderStroke(1.dp, ListeningHistoryBorder)
-            ) {
-                Icon(Icons.Default.MenuBook, null, tint = ListeningHistoryPrimaryDark, modifier = Modifier.size(15.dp))
-                Spacer(Modifier.width(5.dp))
-                Text("Open Document", color = ListeningHistoryText, fontSize = 12.sp, maxLines = 1)
-            }
-            Button(
-                onClick = { onAction("Continue Listening") },
-                modifier = Modifier.weight(1.2f).height(38.dp),
-                contentPadding = PaddingValues(horizontal = 8.dp),
-                shape = RoundedCornerShape(9.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ListeningHistoryPrimary)
-            ) {
-                Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("Continue Listening", fontSize = 12.sp, maxLines = 1)
-            }
-        }
+        Icon(
+            imageVector = Icons.Default.Headphones,
+            contentDescription = null,
+            tint = ListeningHistorySecondaryText,
+            modifier = Modifier.size(42.dp)
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = "No Listening History Yet",
+            color = ListeningHistoryText,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Text(
+            text = "Your listened documents will appear here.",
+            color = ListeningHistorySecondaryText,
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center
+        )
     }
 }
-
 @Preview(showBackground = true)
 @Composable
 fun ListeningHistoryPreview() {
-    Page2VoiceTheme { ListeningHistoryScreen() }
+    Page2VoiceTheme {
+        ListeningHistoryScreen()
+    }
 }
