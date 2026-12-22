@@ -20,4 +20,5 @@
     <string name="title_activity_notes">P2V - Notes</string>
     <string name="title_activity_document_reader">P2V - Document Reader</string>
     <string name="title_activity_paper_questions">P2V - Practice Questions</string>
+    <string name="title_activity_profile">ProfileActivity</string>
 </resources>
