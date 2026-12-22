@@ -146,7 +146,7 @@ class ReviewScannedPagesActivity : ComponentActivity() {
                     savedId?.let { id ->
                         startActivity(
                             Intent(this@ReviewScannedPagesActivity, SelectLanguageActivity::class.java)
-                                .putExtra("extra_document_id", id)
+                                .putExtra("documentId", id)
                         )
                         viewModel.onNavigated()
                     }
