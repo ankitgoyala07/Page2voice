@@ -167,6 +167,12 @@
             android:label="@string/title_activity_profile"
             android:theme="@style/Theme.Page2Voice"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.EditProfile"
+            android:exported="false"
+            android:label="@string/title_activity_edit_profile"
+            android:theme="@style/Theme.Page2Voice"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
