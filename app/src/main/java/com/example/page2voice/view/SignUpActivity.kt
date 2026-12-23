@@ -22,7 +22,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
@@ -368,22 +371,34 @@ fun SignUpScreen(
                     colors = CheckboxDefaults.colors(checkedColor = Primary)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
+                val context = LocalContext.current
                 val annotatedString = buildAnnotatedString {
                     append("I agree to the ")
+                    pushStringAnnotation(tag = "TERMS", annotation = "terms")
                     withStyle(style = SpanStyle(color = Primary, fontWeight = FontWeight.Medium)) {
                         append("Terms and Conditions")
                     }
+                    pop()
                     append(" and ")
+                    pushStringAnnotation(tag = "TERMS", annotation = "terms")
                     withStyle(style = SpanStyle(color = Primary, fontWeight = FontWeight.Medium)) {
                         append("Privacy Policy")
                     }
+                    pop()
                     append(".")
                 }
-                Text(
+                ClickableText(
                     text = annotatedString,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = SecondaryText,
-                    modifier = Modifier.clickable { agreedToTerms = !agreedToTerms }
+                    style = TextStyle(fontSize = 13.sp, color = SecondaryText),
+                    onClick = { offset ->
+                        val annotations = annotatedString.getStringAnnotations(tag = "TERMS", start = offset, end = offset)
+                        if (annotations.isNotEmpty()) {
+                            val intent = Intent(context, TermsConditionActivity::class.java)
+                            context.startActivity(intent)
+                        } else {
+                            agreedToTerms = !agreedToTerms
+                        }
+                    }
                 )
             }
 
@@ -391,7 +406,12 @@ fun SignUpScreen(
 
             // Create Account Button
             Button(
-                onClick = { onSignUpClick(fullName, email, password, confirmPassword) },
+                onClick = {
+                    if (agreedToTerms) {
+                        onSignUpClick(fullName, email, password, confirmPassword)
+                    }
+                },
+                enabled = agreedToTerms,
                 shape = RoundedCornerShape(Dimens.buttonRadius),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Primary,
