@@ -1,7 +1,9 @@
 package com.example.page2voice.view
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -26,11 +28,20 @@ class TermsConditionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        onBackPressedDispatcher.addCallback(this) { returnToSignUp() }
         setContent {
             Page2VoiceTheme {
-                TermsConditionScreen(onBackClick = { finish() })
+                TermsConditionScreen(onBackClick = { returnToSignUp() })
             }
         }
+    }
+
+    private fun returnToSignUp() {
+        val intent = Intent(this, SignUpActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        startActivity(intent)
+        finish()
     }
 }
 
