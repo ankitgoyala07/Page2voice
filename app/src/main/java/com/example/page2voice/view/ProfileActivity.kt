@@ -36,7 +36,8 @@ class ProfileActivity : ComponentActivity() {
             Page2VoiceTheme {
                 ProfileScreen(
                     onEditProfileClick = {
-                        // Handle edit profile
+                        val intent = Intent(this@ProfileActivity, EditProfile::class.java)
+                        startActivity(intent)
                     },
                     onViewStatsClick = {
                         val intent = Intent(this@ProfileActivity, StatisticActivity::class.java)
