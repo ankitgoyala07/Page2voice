@@ -78,7 +78,14 @@ class MyLibraryActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Page2VoiceTheme {
-                MyLibraryBody()
+                MyLibraryBody(
+                    onDocumentClick = { document ->
+                        startActivity(
+                            Intent(this@MyLibraryActivity, DocumentReaderActivity::class.java)
+                                .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_TITLE, document.title)
+                        )
+                    }
+                )
             }
         }
     }
@@ -243,16 +250,16 @@ fun MyLibraryBody(onDocumentClick: (LibraryDocument) -> Unit = {}) {
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                     }
-                    if (documents.isEmpty() && libraryError == null) {
+                    if (visibleDocuments.isEmpty() && libraryError == null) {
                         Text(
-                            text = "Your library is empty.",
+                            text = "No matching document",
                             color = SecondaryText,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(vertical = 12.dp)
                         )
                     } else {
-                        documents.forEach { document ->
-                            LibraryBookCard(document = document) {
+                        visibleDocuments.forEach { document ->
+                            LibraryBookCard(document = document, onOpen = { onDocumentClick(document) }) {
                                 pendingDelete = document
                             }
                             Spacer(modifier = Modifier.height(12.dp))
@@ -338,10 +345,7 @@ fun MyLibraryBody(onDocumentClick: (LibraryDocument) -> Unit = {}) {
 }
 
 @Composable
-private fun LibraryBookCard(
-    document: LibraryDocument,
-    onDelete: () -> Unit
-) {
+private fun LibraryBookCard(document: LibraryDocument, onOpen: () -> Unit, onDelete: () -> Unit) {
     var menuExpanded by remember(document.id) { mutableStateOf(false) }
     val cover = document.title.split(Regex("\\s+")).take(2).joinToString("\n") { it.take(7).uppercase() }
     Column(
@@ -350,6 +354,7 @@ private fun LibraryBookCard(
             .clip(RoundedCornerShape(Dimens.cardRadius))
             .background(Surface)
             .border(1.dp, Border, RoundedCornerShape(Dimens.cardRadius))
+            .clickable(onClick = onOpen)
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
