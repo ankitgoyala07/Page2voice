@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -50,7 +51,9 @@ import com.example.page2voice.ui.theme.Surface
 @Composable
 fun HomeScreen(
     documents: List<DocumentCard> = emptyList(),
-    userFirstName: String = "Manish",
+    userFirstName: String = "Reader",
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
     onScanClick: () -> Unit = {},
     onUploadClick: () -> Unit = {},
     onDocumentClick: (DocumentCard) -> Unit = {}
@@ -117,14 +120,62 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(Dimens.md))
 
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(documents) { document ->
-                HomeDocumentCardItem(
-                    document = document,
-                    onClick = { onDocumentClick(document) }
-                )
+        when {
+            isLoading && documents.isEmpty() -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = Primary)
+                }
+            }
+            errorMessage != null && documents.isEmpty() -> {
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.elevatedCardColors(containerColor = Surface)
+                ) {
+                    Text(
+                        text = errorMessage,
+                        color = SecondaryText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(Dimens.cardPadding)
+                    )
+                }
+            }
+            documents.isEmpty() -> {
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.elevatedCardColors(containerColor = Surface)
+                ) {
+                    Column(modifier = Modifier.padding(Dimens.cardPadding)) {
+                        Text(
+                            text = "No documents yet",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            color = MainText
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Scan a document or upload a PDF to start listening.",
+                            fontSize = 13.sp,
+                            color = SecondaryText
+                        )
+                    }
+                }
+            }
+            else -> {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(documents, key = { it.id.ifEmpty { it.title } }) { document ->
+                        HomeDocumentCardItem(
+                            document = document,
+                            onClick = { onDocumentClick(document) }
+                        )
+                    }
+                }
             }
         }
     }
