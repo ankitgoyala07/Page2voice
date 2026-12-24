@@ -194,7 +194,7 @@ private fun ReaderTopBar(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Deep Work",
+                text = documentTitle,
                 color = DocumentReaderPrimary,
                 fontSize = 20.sp,
                 lineHeight = 24.sp,
