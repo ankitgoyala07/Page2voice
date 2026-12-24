@@ -133,6 +133,7 @@ fun DocumentReaderScreen(documentTitle: String = "Deep Work", onBack: () -> Unit
                 .padding(innerPadding)
         ) {
             ReaderTopBar(
+                documentTitle = documentTitle,
                 menuExpanded = menuExpanded,
                 onBack = onBack,
                 onMenuOpen = { menuExpanded = true },
@@ -173,6 +174,7 @@ fun DocumentReaderScreen(documentTitle: String = "Deep Work", onBack: () -> Unit
 
 @Composable
 private fun ReaderTopBar(
+    documentTitle: String,
     menuExpanded: Boolean,
     onBack: () -> Unit,
     onMenuOpen: () -> Unit,
