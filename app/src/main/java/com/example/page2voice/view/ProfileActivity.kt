@@ -1,5 +1,6 @@
 package com.example.page2voice.view
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -20,8 +21,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,9 +35,17 @@ class ProfileActivity : ComponentActivity() {
         setContent {
             Page2VoiceTheme {
                 ProfileScreen(
-                    onEditProfileClick = {},
-                    onViewStatsClick = {},
-                    onSettingsClick = {}
+                    onEditProfileClick = {
+                        // Handle edit profile
+                    },
+                    onViewStatsClick = {
+                        val intent = Intent(this@ProfileActivity, StatisticActivity::class.java)
+                        startActivity(intent)
+                    },
+                    onSettingsClick = {
+                        val intent = Intent(this@ProfileActivity, SettingsActivity::class.java)
+                        startActivity(intent)
+                    }
                 )
             }
         }
@@ -56,69 +63,6 @@ fun ProfileScreen(
         color = Background
     ) {
         Scaffold(
-            topBar = {
-                // Top App Bar
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Background)
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.p2v_logo),
-                            contentDescription = "Logo",
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Page2Voice",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MainText
-                        )
-                    }
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(
-                            onClick = {},
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(Surface)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notifications",
-                                tint = MainText,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        IconButton(
-                            onClick = onSettingsClick,
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(Surface)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = "Settings",
-                                tint = MainText,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                }
-            },
             containerColor = Background
         ) { innerPadding ->
             Column(
@@ -126,7 +70,7 @@ fun ProfileScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 20.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Spacer(modifier = Modifier.height(4.dp))
@@ -411,7 +355,9 @@ fun ProfileScreen(
                                     )
                                 }
 
-                                Column {
+                                Column(
+                                    modifier = Modifier.weight(1f)
+                                ) {
                                     Text(
                                         text = "Settings",
                                         fontSize = 16.sp,

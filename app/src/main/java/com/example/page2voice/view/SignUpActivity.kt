@@ -89,6 +89,7 @@ class SignUpActivity : ComponentActivity() {
                         val form = SignUpForm(fullName, email, password, confirmPassword)
                         authViewModel.register(form) { success, message, _ ->
                             if (success) {
+                                Toast.makeText(this@SignUpActivity, "Account successfully created", Toast.LENGTH_LONG).show()
                                 val loginIntent = Intent(this@SignUpActivity, LoginActivity::class.java).apply {
                                     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                                 }
