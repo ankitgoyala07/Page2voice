@@ -101,6 +101,13 @@ fun MyLibraryBody() {
     var newAuthor by remember { mutableStateOf("") }
     var createError by remember { mutableStateOf<String?>(null) }
     val filters = listOf("All", "PDFs", "Scanned", "Summary")
+    val visibleDocuments = remember(documents, selectedFilter) {
+        when (selectedFilter) {
+            1 -> documents.filter { it.title.trim().endsWith(".pdf", ignoreCase = true) }
+            2 -> documents.filter { it.documentType.equals("SCANNED", ignoreCase = true) }
+            else -> documents
+        }
+    }
 
     DisposableEffect(repository) {
         val subscription = repository?.observeDocuments(
