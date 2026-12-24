@@ -50,6 +50,7 @@ class SettingsActivity : ComponentActivity() {
 
         viewModel = SettingsViewModel(SettingsRepoImpl(this))
         viewModel.syncProfile()
+        viewModel.syncSettings()
         voicePreview = VoicePreviewManager(this)
 
         setContent {
@@ -59,14 +60,30 @@ class SettingsActivity : ComponentActivity() {
                     initials = viewModel.getInitials(),
                     onBack = { finish() },
                     onUpdateProfile = { name, email ->
-                        viewModel.updateProfile(name, email) { _, _ -> }
+                        viewModel.updateProfile(name, email) { _, msg ->
+                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                        }
                     },
-                    onUpdateLanguage = { viewModel.updateLanguage(it) },
-                    onUpdateTheme = { viewModel.updateTheme(it) },
-                    onUpdateFontSize = { viewModel.updateFontSize(it) },
+                    onUpdateLanguage = {
+                        viewModel.updateLanguage(it) { success, msg ->
+                            if (!success) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onUpdateTheme = {
+                        viewModel.updateTheme(it) { success, msg ->
+                            if (!success) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onUpdateFontSize = {
+                        viewModel.updateFontSize(it) { success, msg ->
+                            if (!success) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    },
                     onUpdateVoice = { voice ->
                         voicePreview?.stop()
-                        viewModel.updateVoice(voice)
+                        viewModel.updateVoice(voice) { success, msg ->
+                            if (!success) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                        }
                     },
                     onPreviewVoice = { voice ->
                         voicePreview?.speakSample(voice) {
@@ -74,7 +91,11 @@ class SettingsActivity : ComponentActivity() {
                         }
                     },
                     onStopVoicePreview = { voicePreview?.stop() },
-                    onResetPreferences = { viewModel.resetPreferences() },
+                    onResetPreferences = {
+                        viewModel.resetPreferences { _, msg ->
+                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    },
                     onLogout = {
                         viewModel.logout { _, msg ->
                             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
@@ -177,7 +198,6 @@ fun SettingsScreen(
                             DropdownMenuItem(text = { Text("Reset Preferences") }, onClick = {
                                 menuOpen = false
                                 onResetPreferences()
-                                scope.launch { snackbar.showSnackbar("Preferences reset") }
                             })
                             DropdownMenuItem(text = { Text("About Page2Voice") }, onClick = {
                                 menuOpen = false
@@ -293,7 +313,6 @@ fun SettingsScreen(
         SettingsDialogType.EditProfile -> EditProfileDialog(settings.fullName, settings.email, { dialog = SettingsDialogType.None }) { name, email ->
             onUpdateProfile(name, email)
             dialog = SettingsDialogType.None
-            scope.launch { snackbar.showSnackbar("Profile updated") }
         }
         SettingsDialogType.Language -> SingleChoiceSettingsDialog("App Language", SettingsRepoImpl.languageOptions, settings.appLanguage, { dialog = SettingsDialogType.None }) {
             onUpdateLanguage(it); dialog = SettingsDialogType.None
