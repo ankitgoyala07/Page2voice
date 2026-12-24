@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.page2voice.model.SettingsModel
 import com.example.page2voice.repository.SettingsRepo
 
 class SettingsViewModel(val repo: SettingsRepo) : ViewModel() {
@@ -27,6 +26,12 @@ class SettingsViewModel(val repo: SettingsRepo) : ViewModel() {
         }
     }
 
+    fun syncSettings() {
+        repo.syncFirebaseSettings { updated ->
+            settings = updated
+        }
+    }
+
     fun updateProfile(fullName: String, email: String, callback: (Boolean, String) -> Unit) {
         repo.updateProfile(fullName, email) { success, msg ->
             settings = repo.getSettings()
@@ -34,28 +39,28 @@ class SettingsViewModel(val repo: SettingsRepo) : ViewModel() {
         }
     }
 
-    fun updateLanguage(language: String) {
-        repo.updateLanguage(language)
+    fun updateLanguage(language: String, callback: (Boolean, String) -> Unit = { _, _ -> }) {
+        repo.updateLanguage(language, callback)
         settings = repo.getSettings()
     }
 
-    fun updateTheme(theme: String) {
-        repo.updateTheme(theme)
+    fun updateTheme(theme: String, callback: (Boolean, String) -> Unit = { _, _ -> }) {
+        repo.updateTheme(theme, callback)
         settings = repo.getSettings()
     }
 
-    fun updateFontSize(fontSize: String) {
-        repo.updateFontSize(fontSize)
+    fun updateFontSize(fontSize: String, callback: (Boolean, String) -> Unit = { _, _ -> }) {
+        repo.updateFontSize(fontSize, callback)
         settings = repo.getSettings()
     }
 
-    fun updateVoice(voice: String) {
-        repo.updateVoice(voice)
+    fun updateVoice(voice: String, callback: (Boolean, String) -> Unit = { _, _ -> }) {
+        repo.updateVoice(voice, callback)
         settings = repo.getSettings()
     }
 
-    fun resetPreferences() {
-        repo.resetPreferences()
+    fun resetPreferences(callback: (Boolean, String) -> Unit = { _, _ -> }) {
+        repo.resetPreferences(callback)
         settings = repo.getSettings()
     }
 
