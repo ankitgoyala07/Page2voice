@@ -8,7 +8,11 @@ import com.example.page2voice.model.SettingsModel
 import com.example.page2voice.model.UserModel
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.UserProfileChangeRequest
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 
 class SettingsRepoImpl(private val context: Context) : SettingsRepo {
 
@@ -48,6 +52,9 @@ class SettingsRepoImpl(private val context: Context) : SettingsRepo {
     }
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+    private val database: FirebaseDatabase = FirebaseDatabase.getInstance()
+    private val usersRef = database.getReference("users")
+    private val settingsRef = database.getReference("settings")
     private val userRepo: UserRepo = UserRepoImpl()
     private val scanRepo: ScanRepo = ScanRepoImpl()
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -64,65 +71,127 @@ class SettingsRepoImpl(private val context: Context) : SettingsRepo {
             callback(state)
             return
         }
-        userRepo.getUserById(user.uid) { success, _, model ->
-            if (success && model != null) {
-                val name = model.fullName.ifBlank { user.displayName ?: state.fullName }
-                val email = model.email.ifBlank { user.email ?: state.email }
+
+        usersRef.child(user.uid).addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val model = snapshot.getValue(UserModel::class.java)
+                val name = model?.fullName?.ifBlank { null }
+                    ?: user.displayName?.ifBlank { null }
+                    ?: state.fullName
+                val email = model?.email?.ifBlank { null }
+                    ?: user.email?.ifBlank { null }
+                    ?: state.email
                 saveProfileLocal(name, email)
-            } else if (!user.email.isNullOrBlank()) {
-                saveProfileLocal(user.displayName ?: state.fullName, user.email!!)
+                callback(state)
             }
+
+            override fun onCancelled(error: DatabaseError) {
+                callback(state)
+            }
+        })
+    }
+
+    override fun syncFirebaseSettings(callback: (SettingsModel) -> Unit) {
+        load(context)
+        val uid = runCatching { auth.currentUser?.uid }.getOrNull()
+        if (uid == null) {
             callback(state)
+            return
         }
+
+        settingsRef.child(uid).addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                if (snapshot.exists()) {
+                    val language = snapshot.child("appLanguage").getValue(String::class.java) ?: state.appLanguage
+                    val theme = snapshot.child("readingTheme").getValue(String::class.java) ?: state.readingTheme
+                    val fontSize = snapshot.child("readingFontSize").getValue(String::class.java) ?: state.readingFontSize
+                    val voice = snapshot.child("defaultVoice").getValue(String::class.java) ?: state.defaultVoice
+                    val isPro = snapshot.child("isPro").getValue(Boolean::class.java) ?: state.isPro
+
+                    state = state.copy(
+                        isPro = isPro,
+                        appLanguage = language,
+                        readingTheme = theme,
+                        readingFontSize = fontSize,
+                        defaultVoice = voice
+                    )
+                    savePreferencesLocal()
+                } else {
+                    settingsRef.child(uid).setValue(state.toMap())
+                }
+                callback(state)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                callback(state)
+            }
+        })
     }
 
     override fun updateProfile(fullName: String, email: String, callback: (Boolean, String) -> Unit) {
         saveProfileLocal(fullName, email)
-        val uid = runCatching { auth.currentUser?.uid }.getOrNull()
-        if (uid != null) {
-            userRepo.editProfile(uid, UserModel(userId = uid, email = email, fullName = fullName)) { _, _ -> }
+        val user = runCatching { auth.currentUser }.getOrNull()
+        if (user == null) {
+            callback(true, "Profile updated locally")
+            return
         }
-        callback(true, "Profile updated")
+
+        val updates = mapOf<String, Any?>(
+            "userId" to user.uid,
+            "fullName" to state.fullName,
+            "email" to state.email
+        )
+        usersRef.child(user.uid).updateChildren(updates).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val profileUpdate = UserProfileChangeRequest.Builder()
+                    .setDisplayName(state.fullName)
+                    .build()
+                user.updateProfile(profileUpdate)
+                callback(true, "Profile updated")
+            } else {
+                callback(false, task.exception?.localizedMessage ?: "Failed to update profile")
+            }
+        }
     }
 
-    override fun updateLanguage(language: String) {
+    override fun updateLanguage(language: String, callback: (Boolean, String) -> Unit) {
         state = state.copy(appLanguage = language)
         prefs.edit().putString(KEY_LANGUAGE, language).apply()
+        savePreferencesToFirebase("Language updated", callback)
     }
 
-    override fun updateTheme(theme: String) {
+    override fun updateTheme(theme: String, callback: (Boolean, String) -> Unit) {
         state = state.copy(readingTheme = theme)
         prefs.edit().putString(KEY_THEME, theme).apply()
+        savePreferencesToFirebase("Theme updated", callback)
     }
 
-    override fun updateFontSize(fontSize: String) {
+    override fun updateFontSize(fontSize: String, callback: (Boolean, String) -> Unit) {
         state = state.copy(readingFontSize = fontSize)
         prefs.edit().putString(KEY_FONT_SIZE, fontSize).apply()
+        savePreferencesToFirebase("Font size updated", callback)
     }
 
-    override fun updateVoice(voice: String) {
+    override fun updateVoice(voice: String, callback: (Boolean, String) -> Unit) {
         state = state.copy(defaultVoice = voice)
         prefs.edit().putString(KEY_VOICE, voice).apply()
+        savePreferencesToFirebase("Default voice updated", callback)
     }
 
-    override fun resetPreferences() {
+    override fun resetPreferences(callback: (Boolean, String) -> Unit) {
         state = state.copy(
             appLanguage = "English (US)",
             readingTheme = "Light",
             readingFontSize = "Medium (16sp)",
             defaultVoice = "Natural James (US)"
         )
-        prefs.edit()
-            .putString(KEY_LANGUAGE, state.appLanguage)
-            .putString(KEY_THEME, state.readingTheme)
-            .putString(KEY_FONT_SIZE, state.readingFontSize)
-            .putString(KEY_VOICE, state.defaultVoice)
-            .apply()
+        savePreferencesLocal()
+        savePreferencesToFirebase("Preferences reset", callback)
     }
 
     override fun logout(callback: (Boolean, String) -> Unit) {
         userRepo.logout { success, msg ->
-            scanRepo.clearAll()
+            clearLocalData()
             callback(success, msg)
         }
     }
@@ -135,20 +204,23 @@ class SettingsRepoImpl(private val context: Context) : SettingsRepo {
             val credential = EmailAuthProvider.getCredential(email, password)
             currentUser.reauthenticate(credential)
                 .addOnSuccessListener {
+                    val uid = currentUser.uid
                     runCatching {
-                        FirebaseDatabase.getInstance().getReference("deletion_feedback").push().setValue(
-                            mapOf("userId" to currentUser.uid, "reason" to reason, "timestamp" to System.currentTimeMillis())
+                        database.getReference("deletion_feedback").push().setValue(
+                            mapOf("userId" to uid, "reason" to reason, "timestamp" to System.currentTimeMillis())
                         )
                     }
-                    userRepo.deleteUser(currentUser.uid) { _, _ -> }
-                    currentUser.delete()
-                        .addOnSuccessListener {
-                            clearLocalData()
-                            callback(true, "Account deleted")
-                        }
-                        .addOnFailureListener { e ->
-                            callback(false, e.localizedMessage ?: "Failed to delete account")
-                        }
+                    settingsRef.child(uid).removeValue()
+                    usersRef.child(uid).removeValue().addOnCompleteListener {
+                        currentUser.delete()
+                            .addOnSuccessListener {
+                                clearLocalData()
+                                callback(true, "Account deleted")
+                            }
+                            .addOnFailureListener { e ->
+                                callback(false, e.localizedMessage ?: "Failed to delete account")
+                            }
+                    }
                 }
                 .addOnFailureListener {
                     callback(false, "Incorrect password. Please try again.")
@@ -164,6 +236,30 @@ class SettingsRepoImpl(private val context: Context) : SettingsRepo {
         val cleanEmail = email.trim().ifEmpty { state.email }
         state = state.copy(fullName = cleanName, email = cleanEmail)
         prefs.edit().putString(KEY_FULL_NAME, cleanName).putString(KEY_EMAIL, cleanEmail).apply()
+    }
+
+    private fun savePreferencesLocal() {
+        prefs.edit()
+            .putString(KEY_LANGUAGE, state.appLanguage)
+            .putString(KEY_THEME, state.readingTheme)
+            .putString(KEY_FONT_SIZE, state.readingFontSize)
+            .putString(KEY_VOICE, state.defaultVoice)
+            .apply()
+    }
+
+    private fun savePreferencesToFirebase(successMsg: String, callback: (Boolean, String) -> Unit) {
+        val uid = runCatching { auth.currentUser?.uid }.getOrNull()
+        if (uid == null) {
+            callback(true, successMsg)
+            return
+        }
+        settingsRef.child(uid).updateChildren(state.toMap()).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                callback(true, successMsg)
+            } else {
+                callback(false, task.exception?.localizedMessage ?: "Failed to sync settings")
+            }
+        }
     }
 
     private fun clearLocalData() {
