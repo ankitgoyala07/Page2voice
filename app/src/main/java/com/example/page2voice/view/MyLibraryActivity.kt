@@ -86,7 +86,7 @@ class MyLibraryActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MyLibraryBody() {
+fun MyLibraryBody(onDocumentClick: (LibraryDocument) -> Unit = {}) {
     val isPreview = LocalInspectionMode.current
     val repository = remember(isPreview) {
         if (isPreview) null else LibraryDocumentRepository()
