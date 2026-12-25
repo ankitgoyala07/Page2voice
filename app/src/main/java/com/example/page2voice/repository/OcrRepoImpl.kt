@@ -1,6 +1,8 @@
 package com.example.page2voice.repository
 
+import android.graphics.BitmapFactory
 import com.example.page2voice.model.PageModel
+import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -15,5 +17,23 @@ class OcrRepoImpl : OcrRepo {
         language: String,
         callback: (Boolean, String, String) -> Unit
     ) {
+        val recognizer = when (language) {
+            "en" -> latinRecognizer
+            "ne" -> devanagariRecognizer
+            else -> {
+                callback(false, "Unsupported language", "")
+                return
+            }
+        }
+
+        val bitmap = BitmapFactory.decodeFile(page.imagePath)
+        if (bitmap == null) {
+            callback(false, "Could not open image", "")
+            return
+        }
+
+        val rotation = ((page.rotation % 360) + 360) % 360
+        val image = InputImage.fromBitmap(bitmap, rotation)
+
     }
 }
