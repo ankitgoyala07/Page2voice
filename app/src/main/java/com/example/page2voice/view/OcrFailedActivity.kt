@@ -53,11 +53,15 @@ class OcrFailedActivity : ComponentActivity() {
                 OcrFailedScreen(
                     onClose = { finish() },
                     onRetry = {
-                        startActivity(Intent(this, OcrProcessingActivity::class.java))
+                        startActivity(
+                            Intent(this, OcrProcessingActivity::class.java).putExtras(intent)
+                        )
                         finish()
                     },
                     onContinueWithReadablePages = {
-                        startActivity(Intent(this, OcrSuccessActivity::class.java))
+                        startActivity(
+                            Intent(this, OcrSuccessActivity::class.java).putExtras(intent)
+                        )
                         finish()
                     }
                 )
