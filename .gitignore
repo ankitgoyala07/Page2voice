@@ -30,3 +30,4 @@ captures/
 
 # IntelliJ
 *.iml
+.idea/appInsightsSettings.xml

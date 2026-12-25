@@ -314,7 +314,7 @@ fun ReviewScannedPagesScreen(
 
                         Button(
                             onClick = onContinue,
-                            enabled = pages.isNotEmpty() && !isSaving,
+                            enabled = !isSaving && (pages.isNotEmpty() || isPreview),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary),
                             modifier = Modifier.weight(1f).height(48.dp)
@@ -323,12 +323,26 @@ fun ReviewScannedPagesScreen(
                                 CircularProgressIndicator(
                                     color = Color.White,
                                     strokeWidth = 2.dp,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            Text(
+                                text = when {
+                                    isSaving -> "Saving..."
+                                    pages.size == 1 -> "Continue (1 Page)"
+                                    else -> "Continue (${pages.size} Pages)"
+                                },
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            if (!isSaving) {
+                                Spacer(Modifier.width(6.dp))
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
                                     modifier = Modifier.size(20.dp)
                                 )
-                            } else {
-                                Text(if (pages.size == 1) "Continue (1 Page)" else "Continue (${pages.size} Pages)", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                Spacer(Modifier.width(6.dp))
-                                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, modifier = Modifier.size(20.dp))
                             }
                         }
                     }
