@@ -1,5 +1,6 @@
 package com.example.page2voice.view
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
@@ -56,6 +58,18 @@ class OcrProcessingActivity : ComponentActivity() {
                 val success by viewModel.isSuccess.observeAsState()
                 val current by viewModel.currentPage.observeAsState(0)
                 val total by viewModel.pageCount.observeAsState(0)
+
+                LaunchedEffect(success) {
+                    val result = success ?: return@LaunchedEffect
+                    val next = if (result) OcrSuccessActivity::class.java
+                    else OcrFailedActivity::class.java
+                    startActivity(
+                        Intent(this@OcrProcessingActivity, next)
+                            .putExtras(intent)
+                            .putExtra("pageCount", total)
+                    )
+                    finish()
+                }
 
                 OcrProcessingScreen(
                     pageCount = total,
