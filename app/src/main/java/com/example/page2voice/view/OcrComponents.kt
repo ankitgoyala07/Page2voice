@@ -59,7 +59,7 @@ internal fun OcrPageScaffold(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-internal fun OcrHeader(title: String, onClose: () -> Unit, showStepFirst: Boolean = false) {
+internal fun OcrHeader(title: String, onClose: () -> Unit, stepNumber: Int = 1, showStepFirst: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -69,7 +69,7 @@ internal fun OcrHeader(title: String, onClose: () -> Unit, showStepFirst: Boolea
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showStepFirst) {
-            StepBadge()
+            StepBadge(stepNumber)
             Text(
                 title,
                 modifier = Modifier.weight(1f),
@@ -89,7 +89,7 @@ internal fun OcrHeader(title: String, onClose: () -> Unit, showStepFirst: Boolea
                 fontFamily = FontFamily.Serif,
                 maxLines = 1
             )
-            StepBadge()
+            StepBadge(stepNumber)
         }
         IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Default.Close, contentDescription = "Close", tint = MainText)
@@ -98,9 +98,9 @@ internal fun OcrHeader(title: String, onClose: () -> Unit, showStepFirst: Boolea
 }
 
 @Composable
-private fun StepBadge() {
+private fun StepBadge(stepNumber: Int) {
     Text(
-        "Step 3 of 3",
+        "Step $stepNumber of 3",
         modifier = Modifier
             .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(20.dp))

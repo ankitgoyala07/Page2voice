@@ -78,7 +78,7 @@ fun OcrFailedScreen(
     onRetry: () -> Unit = {}
 ) {
     OcrPageScaffold {
-        OcrHeader(title = "Processing Error", onClose = onClose)
+        OcrHeader(title = "Processing Error", onClose = onClose, stepNumber = 2)
         Column(
             modifier = Modifier
                 .weight(1f)

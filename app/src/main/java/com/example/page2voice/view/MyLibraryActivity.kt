@@ -1,5 +1,6 @@
 package com.example.page2voice.view
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -77,7 +78,14 @@ class MyLibraryActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Page2VoiceTheme {
-                MyLibraryBody()
+                MyLibraryBody(
+                    onDocumentClick = { document ->
+                        startActivity(
+                            Intent(this@MyLibraryActivity, DocumentReaderActivity::class.java)
+                                .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_TITLE, document.title)
+                        )
+                    }
+                )
             }
         }
     }
@@ -85,7 +93,7 @@ class MyLibraryActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MyLibraryBody() {
+fun MyLibraryBody(onDocumentClick: (LibraryDocument) -> Unit = {}) {
     val isPreview = LocalInspectionMode.current
     val repository = remember(isPreview) {
         if (isPreview) null else LibraryDocumentRepository()
@@ -101,6 +109,13 @@ fun MyLibraryBody() {
     var newAuthor by remember { mutableStateOf("") }
     var createError by remember { mutableStateOf<String?>(null) }
     val filters = listOf("All", "PDFs", "Scanned", "Summary")
+    val visibleDocuments = remember(documents, selectedFilter) {
+        when (selectedFilter) {
+            1 -> documents.filter { it.title.trim().endsWith(".pdf", ignoreCase = true) }
+            2 -> documents.filter { it.documentType.equals("SCANNED", ignoreCase = true) }
+            else -> documents
+        }
+    }
 
     DisposableEffect(repository) {
         val subscription = repository?.observeDocuments(
@@ -235,16 +250,16 @@ fun MyLibraryBody() {
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                     }
-                    if (documents.isEmpty() && libraryError == null) {
+                    if (visibleDocuments.isEmpty() && libraryError == null) {
                         Text(
-                            text = "Your library is empty. Tap + to create an entry.",
+                            text = "No matching document",
                             color = SecondaryText,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(vertical = 12.dp)
                         )
                     } else {
-                        documents.forEach { document ->
-                            LibraryBookCard(document = document) {
+                        visibleDocuments.forEach { document ->
+                            LibraryBookCard(document = document, onOpen = { onDocumentClick(document) }) {
                                 pendingDelete = document
                             }
                             Spacer(modifier = Modifier.height(12.dp))
@@ -253,57 +268,7 @@ fun MyLibraryBody() {
                 }
             }
 
-            // Now Playing Bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .clip(RoundedCornerShape(Dimens.cardRadius))
-                    .background(Surface)
-                    .border(1.dp, Border, RoundedCornerShape(Dimens.cardRadius))
-                    .padding(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.Book, contentDescription = null, tint = Color.White, modifier = Modifier.size(19.dp))
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 10.dp)
-                ) {
-                    Text("Deep Work – Ch. 4", color = MainText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    Text("Cal Newport • 18m left", color = SecondaryText, fontSize = 11.sp)
-                }
-                Text(
-                    text = "1.15x",
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(ChipBackground)
-                        .padding(horizontal = 7.dp, vertical = 4.dp),
-                    color = Primary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                IconButton(onClick = { isPlaying = !isPlaying }) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause" else "Play",
-                        tint = Color.White,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(Primary)
-                            .padding(8.dp)
-                            .size(20.dp)
-                    )
-                }
-            }
+
         }
     }
 
@@ -380,10 +345,7 @@ fun MyLibraryBody() {
 }
 
 @Composable
-private fun LibraryBookCard(
-    document: LibraryDocument,
-    onDelete: () -> Unit
-) {
+private fun LibraryBookCard(document: LibraryDocument, onOpen: () -> Unit, onDelete: () -> Unit) {
     var menuExpanded by remember(document.id) { mutableStateOf(false) }
     val cover = document.title.split(Regex("\\s+")).take(2).joinToString("\n") { it.take(7).uppercase() }
     Column(
@@ -392,6 +354,7 @@ private fun LibraryBookCard(
             .clip(RoundedCornerShape(Dimens.cardRadius))
             .background(Surface)
             .border(1.dp, Border, RoundedCornerShape(Dimens.cardRadius))
+            .clickable(onClick = onOpen)
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -441,7 +404,7 @@ private fun LibraryBookCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Document",
+                        text = if (document.documentType.equals("SCANNED", ignoreCase = true)) "Scanned" else "Document",
                         modifier = Modifier
                             .clip(RoundedCornerShape(5.dp))
                             .background(ChipBackground)

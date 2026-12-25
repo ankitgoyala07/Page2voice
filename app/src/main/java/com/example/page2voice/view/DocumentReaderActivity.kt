@@ -76,19 +76,25 @@ import com.example.page2voice.ui.theme.DocumentReaderWhite
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 
 class DocumentReaderActivity : ComponentActivity() {
+    companion object {
+        const val EXTRA_DOCUMENT_TITLE = "document_title"
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             Page2VoiceTheme {
-                DocumentReaderScreen(onBack = { finish() })
+                DocumentReaderScreen(
+                    documentTitle = intent.getStringExtra(EXTRA_DOCUMENT_TITLE).orEmpty().ifBlank { "Deep Work" },
+                    onBack = { finish() }
+                )
             }
         }
     }
 }
 
 @Composable
-fun DocumentReaderScreen(onBack: () -> Unit = {}) {
+fun DocumentReaderScreen(documentTitle: String = "Deep Work", onBack: () -> Unit = {}) {
     var isPlaying by remember { mutableStateOf(false) }
     var elapsedSeconds by remember { mutableStateOf(14 * 60 + 32f) }
     var voice by remember { mutableStateOf("Maya") }
@@ -127,6 +133,7 @@ fun DocumentReaderScreen(onBack: () -> Unit = {}) {
                 .padding(innerPadding)
         ) {
             ReaderTopBar(
+                documentTitle = documentTitle,
                 menuExpanded = menuExpanded,
                 onBack = onBack,
                 onMenuOpen = { menuExpanded = true },
@@ -167,6 +174,7 @@ fun DocumentReaderScreen(onBack: () -> Unit = {}) {
 
 @Composable
 private fun ReaderTopBar(
+    documentTitle: String,
     menuExpanded: Boolean,
     onBack: () -> Unit,
     onMenuOpen: () -> Unit,
@@ -186,7 +194,7 @@ private fun ReaderTopBar(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Deep Work",
+                text = documentTitle,
                 color = DocumentReaderPrimary,
                 fontSize = 20.sp,
                 lineHeight = 24.sp,
