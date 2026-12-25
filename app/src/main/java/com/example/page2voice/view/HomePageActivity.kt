@@ -167,7 +167,7 @@ fun HomepageBody(initialTab: Int = 0) {
                                 0 -> selectedIndex = 0
                                 1 -> selectedIndex = 1
                                 2 -> selectedIndex = 2
-                                3 -> activity?.startActivity(Intent(activity, SettingsActivity::class.java))
+                                3 -> activity?.startActivity(Intent(activity, ProfileActivity::class.java))
                             }
                         }
                     )

@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -31,10 +32,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.R
-import com.example.page2voice.repository.UserRepoImpl
 import com.example.page2voice.ui.theme.*
+import com.example.page2voice.viewmodel.LoginViewModel
 
 class LoginActivity : ComponentActivity() {
+    private val authViewModel: LoginViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -46,7 +49,7 @@ class LoginActivity : ComponentActivity() {
                         if (normalizedEmail.isEmpty() || password.isEmpty()) {
                             Toast.makeText(this@LoginActivity, "Enter your email and password", Toast.LENGTH_SHORT).show()
                         } else {
-                            UserRepoImpl().login(normalizedEmail, password) { success, message ->
+                            authViewModel.login(normalizedEmail, password) { success, message ->
                                 if (success) {
                                     startActivity(Intent(this@LoginActivity, HomePageActivity::class.java))
                                     finish()
