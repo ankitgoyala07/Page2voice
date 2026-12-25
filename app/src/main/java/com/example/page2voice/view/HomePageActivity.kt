@@ -167,7 +167,7 @@ fun HomepageBody(initialTab: Int = 0) {
                                 0 -> selectedIndex = 0
                                 1 -> selectedIndex = 1
                                 2 -> selectedIndex = 2
-                                3 -> activity?.startActivity(Intent(activity, ProfileActivity::class.java))
+                                3 -> selectedIndex = 3
                             }
                         }
                     )
@@ -208,23 +208,28 @@ fun HomepageBody(initialTab: Int = 0) {
                         viewModel.togglePlayPause(document)
                     }
                 )
-                1 -> MyLibraryBody()
+                1 -> MyLibraryBody(
+                    onDocumentClick = { document ->
+                        activity?.startActivity(
+                            Intent(activity, DocumentReaderActivity::class.java)
+                                .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_TITLE, document.title)
+                        )
+                    }
+                )
                 2 -> ListeningHistoryScreen()
-                3 -> ProfilePlaceholder()
+                3 -> ProfileScreen(
+                    onEditProfileClick = {
+                        activity?.startActivity(Intent(activity, EditProfile::class.java))
+                    },
+                    onViewStatsClick = {
+                        activity?.startActivity(Intent(activity, StatisticActivity::class.java))
+                    },
+                    onSettingsClick = {
+                        activity?.startActivity(Intent(activity, SettingsActivity::class.java))
+                    }
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun ProfilePlaceholder() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Background),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("Profile Screen", color = MainText)
     }
 }
 
