@@ -43,6 +43,7 @@ class OcrSuccessActivity : ComponentActivity() {
         setContent {
             Page2VoiceTheme {
                 OcrSuccessScreen(
+                    pageCount = intent.getIntExtra("pageCount", 0),
                     onClose = { finish() },
                     onReturnToLibrary = {
                         startActivity(Intent(this, MyLibraryActivity::class.java))
