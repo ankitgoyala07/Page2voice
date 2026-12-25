@@ -405,7 +405,11 @@ private fun LibraryBookCard(document: LibraryDocument, onOpen: () -> Unit, onDel
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (document.documentType.equals("SCANNED", ignoreCase = true)) "Scanned" else "Document",
+                        text = when {
+                            document.documentType.equals("SCANNED", ignoreCase = true) -> "Scanned"
+                            document.documentType.equals("SUMMARY", ignoreCase = true) -> "Summary"
+                            else -> "Document"
+                        },
                         modifier = Modifier
                             .clip(RoundedCornerShape(5.dp))
                             .background(ChipBackground)
