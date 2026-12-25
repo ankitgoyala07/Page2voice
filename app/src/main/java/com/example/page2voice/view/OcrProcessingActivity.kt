@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -21,20 +22,45 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.page2voice.repository.DocumentRepoImpl
+import com.example.page2voice.repository.OcrRepoImpl
 import com.example.page2voice.ui.theme.Error
 import com.example.page2voice.ui.theme.Page2VoiceTheme
+import com.example.page2voice.viewmodel.OcrViewModel
+import com.example.page2voice.viewmodel.OcrViewModelFactory
 
 class OcrProcessingActivity : ComponentActivity() {
+    private val viewModel: OcrViewModel by viewModels {
+        OcrViewModelFactory(DocumentRepoImpl(), OcrRepoImpl())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val documentId = intent.getStringExtra("documentId")
+        val language = intent.getStringExtra("language") ?: "en"
+        if (documentId == null) {
+            finish()
+            return
+        }
+        viewModel.startOcr(documentId, language)
+
         setContent {
             Page2VoiceTheme {
+                val success by viewModel.isSuccess.observeAsState()
+                val current by viewModel.currentPage.observeAsState(0)
+                val total by viewModel.pageCount.observeAsState(0)
+
                 OcrProcessingScreen(
+                    pageCount = total,
+                    currentPage = current,
+                    progress = if (total == 0) 0f else (current - 1f) / total,
                     onClose = { finish() },
                     onCancel = { finish() }
                 )
