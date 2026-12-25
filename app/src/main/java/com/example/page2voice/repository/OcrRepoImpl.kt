@@ -6,6 +6,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.example.page2voice.model.OcrTextValidator
 
 class OcrRepoImpl : OcrRepo {
     val latinRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -35,5 +36,17 @@ class OcrRepoImpl : OcrRepo {
         val rotation = ((page.rotation % 360) + 360) % 360
         val image = InputImage.fromBitmap(bitmap, rotation)
 
+        recognizer.process(image).addOnCompleteListener {
+            if (it.isSuccessful) {
+                val text = it.result.text
+                if (!OcrTextValidator.isReadable(text, language)) {
+                    callback(false, "No readable text found", "")
+                } else {
+                    callback(true, "Text recognized", text)
+                }
+            } else {
+                callback(false, "${it.exception?.message}", "")
+            }
+        }
     }
 }
