@@ -113,6 +113,7 @@ fun MyLibraryBody(onDocumentClick: (LibraryDocument) -> Unit = {}) {
         when (selectedFilter) {
             1 -> documents.filter { it.title.trim().endsWith(".pdf", ignoreCase = true) }
             2 -> documents.filter { it.documentType.equals("SCANNED", ignoreCase = true) }
+            3 -> documents.filter { it.documentType.equals("SUMMARY", ignoreCase = true) }
             else -> documents
         }
     }
