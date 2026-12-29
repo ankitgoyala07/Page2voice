@@ -92,15 +92,34 @@ class DocumentReaderActivity : ComponentActivity() {
             Page2VoiceTheme {
                 DocumentReaderScreen(
                     documentTitle = intent.getStringExtra(EXTRA_DOCUMENT_TITLE).orEmpty().ifBlank { "Deep Work" },
-                    onBack = { finish() }
+                    onBack = {
+                        listeningSessionViewModel.stopListening()
+                        finish()
+                    },
+                    onPlaybackChanged = { isPlaying, title ->
+                        if (isPlaying) {
+                            listeningSessionViewModel.startOrResumeListening(title)
+                        } else {
+                            listeningSessionViewModel.pauseListening()
+                        }
+                    }
                 )
             }
         }
     }
+
+    override fun onStop() {
+        listeningSessionViewModel.stopListening()
+        super.onStop()
+    }
 }
 
 @Composable
-fun DocumentReaderScreen(documentTitle: String = "Deep Work", onBack: () -> Unit = {}) {
+fun DocumentReaderScreen(
+    documentTitle: String = "Deep Work",
+    onBack: () -> Unit = {},
+    onPlaybackChanged: (Boolean, String) -> Unit = { _, _ -> }
+) {
     var isPlaying by remember { mutableStateOf(false) }
     var elapsedSeconds by remember { mutableStateOf(14 * 60 + 32f) }
     var voice by remember { mutableStateOf("Maya") }
