@@ -140,7 +140,10 @@ fun DocumentReaderScreen(
                 voice = voice,
                 timer = timer,
                 speed = speed,
-                onPlayPause = { isPlaying = !isPlaying },
+                onPlayPause = {
+                    isPlaying = !isPlaying
+                    onPlaybackChanged(isPlaying, documentTitle)
+                },
                 onSeek = { elapsedSeconds = it },
                 onSkip = { seconds ->
                     elapsedSeconds = (elapsedSeconds + seconds).coerceIn(0f, durationSeconds)
@@ -190,7 +193,12 @@ fun DocumentReaderScreen(
 
                 DocumentPageCard(
                     isPlaying = isPlaying,
-                    onStartNarration = { isPlaying = true }
+                    onStartNarration = {
+                        if (!isPlaying) {
+                            isPlaying = true
+                            onPlaybackChanged(true, documentTitle)
+                        }
+                    }
                 )
             }
         }
