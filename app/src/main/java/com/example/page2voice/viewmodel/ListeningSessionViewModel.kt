@@ -1,0 +1,49 @@
+package com.example.page2voice.viewmodel
+
+import androidx.lifecycle.ViewModel
+import com.example.page2voice.model.ListeningSession
+import com.example.page2voice.repository.ListeningSessionRepository
+import java.util.UUID
+
+class ListeningSessionViewModel(
+    private val repository: ListeningSessionRepository = ListeningSessionRepository()
+) : ViewModel() {
+    private var activeSessionId: String? = null
+    private var activeTitle: String = ""
+    private var startedAt: Long = 0L
+    private var segmentStartedAt: Long = 0L
+
+    fun startListening(documentTitle: String) {
+        if (activeSessionId != null) return
+        activeSessionId = UUID.randomUUID().toString()
+        activeTitle = documentTitle
+        startedAt = System.currentTimeMillis()
+        segmentStartedAt = startedAt
+    }
+
+    fun startOrResumeListening(documentTitle: String) {
+        startListening(documentTitle)
+    }
+
+    fun pauseListening() {
+        val sessionId = activeSessionId ?: return
+        val sessionTitle = activeTitle
+        val listenedSeconds = ((System.currentTimeMillis() - segmentStartedAt) / 1000L).coerceAtLeast(0L)
+        activeSessionId = null
+        activeTitle = ""
+        if (listenedSeconds > 0L) {
+            repository.saveSession(
+                ListeningSession(
+                    id = sessionId,
+                    documentTitle = sessionTitle,
+                    startedAt = startedAt,
+                    durationSeconds = listenedSeconds
+                )
+            )
+        }
+    }
+
+    fun stopListening() {
+        pauseListening()
+    }
+}
