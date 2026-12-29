@@ -75,8 +75,13 @@ import com.example.page2voice.ui.theme.DocumentReaderSecondaryText
 import com.example.page2voice.ui.theme.DocumentReaderText
 import com.example.page2voice.ui.theme.DocumentReaderWhite
 import com.example.page2voice.ui.theme.Page2VoiceTheme
+import com.example.page2voice.viewmodel.ListeningSessionViewModel
 
 class DocumentReaderActivity : ComponentActivity() {
+    private val listeningSessionViewModel by lazy {
+        ViewModelProvider(this)[ListeningSessionViewModel::class.java]
+    }
+
     companion object {
         const val EXTRA_DOCUMENT_TITLE = "document_title"
     }
