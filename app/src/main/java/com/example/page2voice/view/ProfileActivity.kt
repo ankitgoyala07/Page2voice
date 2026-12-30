@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,18 +28,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.R
 import com.example.page2voice.model.UserModel
-import com.example.page2voice.repository.ProfileRepo
 import com.example.page2voice.ui.theme.*
+import com.example.page2voice.viewmodel.ProfileViewModel
 
 class ProfileActivity : ComponentActivity() {
+    private val viewModel: ProfileViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        ProfileRepo.sync(this)
+        viewModel.loadProfile(this)
         setContent {
             Page2VoiceTheme {
                 ProfileScreen(
-                    profile = ProfileRepo.profile,
+                    profile = viewModel.profile,
                     onEditProfileClick = {
                         val intent = Intent(this@ProfileActivity, EditProfile::class.java)
                         startActivity(intent)

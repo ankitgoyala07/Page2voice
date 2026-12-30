@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -31,20 +32,22 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.ui.theme.*
-import com.example.page2voice.repository.ProfileRepo
+import com.example.page2voice.viewmodel.ProfileViewModel
 
 class EditProfile : ComponentActivity() {
+    private val viewModel: ProfileViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        ProfileRepo.sync(this)
+        viewModel.loadProfile(this)
         setContent {
             Page2VoiceTheme {
                 EditProfileScreen(
-                    initialName = ProfileRepo.profile.fullName,
+                    initialName = viewModel.profile.fullName,
                     onBackClick = { finish() },
                     onSaveChanges = { name, _, _, _ ->
-                        ProfileRepo.updateName(this, name) { success, message ->
+                        viewModel.updateName(this, name) { success, message ->
                             Toast.makeText(this, if (success) "Profile name updated" else message, Toast.LENGTH_SHORT).show()
                             if (success) finish()
                         }
