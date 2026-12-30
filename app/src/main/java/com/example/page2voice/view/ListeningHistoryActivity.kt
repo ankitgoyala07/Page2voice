@@ -120,14 +120,23 @@ fun ListeningHistoryScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            if (historyItems.isEmpty()) {
+            if (isLoading) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 36.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = ListeningHistoryPrimary)
+                    }
+                }
+            } else if (!isSignedIn) {
+                item { ListeningHistoryMessage("Sign in to view your listening history.") }
+            } else if (errorMessage != null && historyItems.isEmpty()) {
+                item { ListeningHistoryMessage(errorMessage) }
+            } else if (historyItems.isEmpty()) {
                 item {
                     EmptyListeningHistory()
                 }
             } else {
-                items(historyItems) { item ->
-                    // Real document history cards will be
-                    // connected here when backend data is available.
+                items(historyItems, key = { it.id }) { item ->
+                    ListeningHistorySessionCard(item)
                 }
             }
         }
