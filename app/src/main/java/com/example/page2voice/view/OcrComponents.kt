@@ -68,29 +68,15 @@ internal fun OcrHeader(title: String, onClose: () -> Unit, stepNumber: Int = 1, 
             .border(width = 0.5.dp, color = Border),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (showStepFirst) {
-            StepBadge(stepNumber)
-            Text(
-                title,
-                modifier = Modifier.weight(1f),
-                color = MainText,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif,
-                maxLines = 1
-            )
-        } else {
-            Text(
-                title,
-                modifier = Modifier.weight(1f).padding(start = 22.dp),
-                color = MainText,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif,
-                maxLines = 1
-            )
-            StepBadge(stepNumber)
-        }
+        Text(
+            title,
+            modifier = Modifier.weight(1f).padding(start = 22.dp),
+            color = MainText,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Serif,
+            maxLines = 1
+        )
         IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Default.Close, contentDescription = "Close", tint = MainText)
         }
@@ -98,23 +84,8 @@ internal fun OcrHeader(title: String, onClose: () -> Unit, stepNumber: Int = 1, 
 }
 
 @Composable
-private fun StepBadge(stepNumber: Int) {
-    Text(
-        "Step $stepNumber of 3",
-        modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(OcrSoftPurple)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        color = Primary,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Medium,
-        maxLines = 1
-    )
-}
-
-@Composable
-internal fun DocumentInfoCard(documentName: String, pageCount: Int) {
+internal fun DocumentInfoCard(documentName: String, pageCount: Int, language: String = "en") {
+    val languageLabel = if (language == "ne") "Nepali" else "English"
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -132,7 +103,7 @@ internal fun DocumentInfoCard(documentName: String, pageCount: Int) {
             Text(documentName, color = MainText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif)
             Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 InfoChip("$pageCount pages  ▣")
-                InfoChip("Language: English  ", trailingIcon = true)
+                InfoChip("Language: $languageLabel  ", trailingIcon = true)
             }
         }
     }
@@ -176,7 +147,8 @@ internal fun ProcessingProgressCard(currentPage: Int, pageCount: Int, progress: 
 }
 
 @Composable
-internal fun SuccessDocumentCard(documentName: String, pageCount: Int) {
+internal fun SuccessDocumentCard(documentName: String, pageCount: Int, language: String = "en") {
+    val languageLabel = if (language == "ne") "Nepali" else "English"
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -193,7 +165,7 @@ internal fun SuccessDocumentCard(documentName: String, pageCount: Int) {
             Text(documentName, color = MainText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("$pageCount pages", color = SecondaryText, fontSize = 12.sp)
-                Text("  •  English OCR", color = Primary, fontSize = 12.sp)
+                Text("  •  $languageLabel OCR", color = Primary, fontSize = 12.sp)
             }
         }
         Icon(Icons.Default.Verified, contentDescription = "Verified", tint = Primary)
@@ -205,7 +177,6 @@ internal fun SuccessProgressCard(pageCount: Int) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(192.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(OcrSoftBlue)
             .border(1.dp, Border.copy(alpha = 0.4f), RoundedCornerShape(14.dp))

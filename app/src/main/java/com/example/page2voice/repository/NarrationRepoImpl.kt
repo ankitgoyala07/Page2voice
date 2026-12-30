@@ -1,6 +1,7 @@
 package com.example.page2voice.repository
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -14,6 +15,9 @@ class NarrationRepoImpl(context: Context) : NarrationRepo {
     private var onFinished: (Boolean, String) -> Unit = { _, _ -> }
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) {
         ready = it == TextToSpeech.SUCCESS
+        if (ready) {
+            configureAudio()
+        }
     }
 
     init {
@@ -25,6 +29,15 @@ class NarrationRepoImpl(context: Context) : NarrationRepo {
         })
     }
 
+    private fun configureAudio() {
+        tts.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build()
+        )
+    }
+
     // Ignore old sentences and return the result on the main thread
     private fun finish(id: String, success: Boolean, message: String) {
         main.post { if (id == currentId.toString()) onFinished(success, message) }
@@ -32,13 +45,23 @@ class NarrationRepoImpl(context: Context) : NarrationRepo {
 
     override fun speak(text: String, language: String, speed: Float, pitch: Float, callback: (Boolean, String) -> Unit) {
         if (!ready) return callback(false, "Voice is not ready")
-        if (tts.setLanguage(Locale.forLanguageTag(language)) < TextToSpeech.LANG_AVAILABLE) {
+        val locale = when (language) {
+            "en" -> Locale.US
+            "ne" -> Locale.forLanguageTag("ne-NP")
+            else -> Locale.forLanguageTag(language)
+        }
+        val langResult = tts.setLanguage(locale)
+        if (langResult < TextToSpeech.LANG_AVAILABLE) {
             return callback(false, "Language not available on this phone")
         }
+        val cleanText = text.replace(Regex("\\s+"), " ").trim()
+        if (cleanText.isEmpty()) {
+            return callback(true, "Done")
+        }
         onFinished = callback
-        tts.setSpeechRate(speed)
-        tts.setPitch(pitch)
-        val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, (++currentId).toString())
+        tts.setSpeechRate(speed.coerceIn(0.5f, 2.0f))
+        tts.setPitch(pitch.coerceIn(0.85f, 1.15f))
+        val result = tts.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, (++currentId).toString())
         if (result != TextToSpeech.SUCCESS) callback(false, "Could not read the text")
     }
 

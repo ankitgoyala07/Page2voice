@@ -48,9 +48,16 @@ class OcrFailedActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val failedPage = intent.getIntExtra("failedPage", 0)
+        val readablePageCount = intent.getIntExtra("readablePageCount", 0)
+        val errorMessage = intent.getStringExtra("errorMessage").orEmpty()
+
         setContent {
             Page2VoiceTheme {
                 OcrFailedScreen(
+                    failedPage = failedPage,
+                    readablePageCount = readablePageCount,
+                    errorMessage = errorMessage,
                     onClose = { finish() },
                     onRetry = {
                         startActivity(
@@ -60,7 +67,9 @@ class OcrFailedActivity : ComponentActivity() {
                     },
                     onContinueWithReadablePages = {
                         startActivity(
-                            Intent(this, OcrSuccessActivity::class.java).putExtras(intent)
+                            Intent(this, OcrSuccessActivity::class.java)
+                                .putExtras(intent)
+                                .putExtra("pageCount", readablePageCount)
                         )
                         finish()
                     }
@@ -73,10 +82,20 @@ class OcrFailedActivity : ComponentActivity() {
 @Composable
 fun OcrFailedScreen(
     failedPage: Int = 2,
+    readablePageCount: Int = 2,
+    errorMessage: String = "",
     onClose: () -> Unit = {},
     onContinueWithReadablePages: () -> Unit = {},
     onRetry: () -> Unit = {}
 ) {
+    val description = when {
+        failedPage > 0 && errorMessage.isNotBlank() ->
+            "Unable to extract text from page $failedPage ($errorMessage)."
+        failedPage > 0 ->
+            "Unable to extract text from page $failedPage due to blurry or low-contrast image."
+        errorMessage.isNotBlank() -> errorMessage
+        else -> "Document processing failed. Please try again."
+    }
     OcrPageScaffold {
         OcrHeader(title = "Processing Error", onClose = onClose, stepNumber = 2)
         Column(
@@ -103,22 +122,24 @@ fun OcrFailedScreen(
                 textAlign = TextAlign.Center
             )
             Text(
-                "Unable to extract text from page $failedPage due to blurry or low-contrast image.",
+                description,
                 modifier = Modifier.padding(top = 18.dp, bottom = 22.dp),
                 color = SecondaryText,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
                 textAlign = TextAlign.Center
             )
-            Button(
-                onClick = onContinueWithReadablePages,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Primary)
-            ) {
-                Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(10.dp))
-                Text("Continue with pages 1 and 3", fontSize = 14.sp)
+            if (readablePageCount > 0) {
+                Button(
+                    onClick = onContinueWithReadablePages,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Primary)
+                ) {
+                    Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.size(10.dp))
+                    Text("Continue with $readablePageCount readable page(s)", fontSize = 14.sp)
+                }
             }
             OutlinedButton(
                 onClick = onRetry,

@@ -1,6 +1,7 @@
 package com.example.page2voice.viewmodel
 
 import android.os.CountDownTimer
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -12,30 +13,30 @@ import com.example.page2voice.repository.NarrationRepo
 import com.example.page2voice.repository.ReaderRepo
 
 class ReaderViewModel(
-    val documentRepo: DocumentRepo,
-    val readerRepo: ReaderRepo,
-    val narrationRepo: NarrationRepo
+    private val documentRepo: DocumentRepo,
+    private val readerRepo: ReaderRepo,
+    private val narrationRepo: NarrationRepo
 ) : ViewModel() {
     private val _loading = MutableLiveData<Boolean>()
-    val loading: MutableLiveData<Boolean> get() = _loading
+    val loading: LiveData<Boolean> get() = _loading
 
     private val _error = MutableLiveData<String?>()
-    val error: MutableLiveData<String?> get() = _error
+    val error: LiveData<String?> get() = _error
 
     private val _document = MutableLiveData<DocumentModel?>()
-    val document: MutableLiveData<DocumentModel?> get() = _document
+    val document: LiveData<DocumentModel?> get() = _document
 
     private val _pages = MutableLiveData<List<PageModel>>(emptyList())
-    val pages: MutableLiveData<List<PageModel>> get() = _pages
+    val pages: LiveData<List<PageModel>> get() = _pages
 
     private val _progress = MutableLiveData(ReadingProgressModel())
-    val progress: MutableLiveData<ReadingProgressModel> get() = _progress
+    val progress: LiveData<ReadingProgressModel> get() = _progress
 
     private val _isPlaying = MutableLiveData(false)
-    val isPlaying: MutableLiveData<Boolean> get() = _isPlaying
+    val isPlaying: LiveData<Boolean> get() = _isPlaying
 
     private val _timer = MutableLiveData("30m")
-    val timer: MutableLiveData<String> get() = _timer
+    val timer: LiveData<String> get() = _timer
 
     private var countDown: CountDownTimer? = null
     private val current get() = _progress.value ?: ReadingProgressModel()
@@ -105,7 +106,7 @@ class ReaderViewModel(
     }
 
     fun setSpeed(label: String) {
-        change(current.copy(speed = label.removeSuffix("x").toFloat()))
+        change(current.copy(speed = label.removeSuffix("x").toDouble()))
     }
 
     fun setVoice(name: String) {
@@ -138,17 +139,21 @@ class ReaderViewModel(
         val text = sentences.getOrNull(current.sentenceIndex) ?: return pause()
         // Voice names only change the pitch
         val pitch = when (current.voice) {
-            "Aria" -> 1.2f
-            "River" -> 0.8f
+            "Aria" -> 1.06f
+            "River" -> 0.94f
             else -> 1f
         }
         val language = _document.value?.language ?: "en"
-        narrationRepo.speak(text, language, current.speed, pitch) { success, msg ->
+        narrationRepo.speak(text, language, current.speed.toFloat(), pitch) { success, msg ->
             if (!success) {
                 pause()
                 _error.value = msg
             } else if (current.sentenceIndex < sentences.lastIndex) {
                 skip(1)
+            } else if (current.pageIndex < _pages.value.orEmpty().lastIndex) {
+                _progress.value = current.copy(pageIndex = current.pageIndex + 1, sentenceIndex = 0)
+                save()
+                speakCurrent()
             } else {
                 pause()
             }

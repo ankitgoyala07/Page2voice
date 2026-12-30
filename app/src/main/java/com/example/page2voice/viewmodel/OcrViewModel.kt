@@ -12,22 +12,40 @@ class OcrViewModel(val documentRepo: DocumentRepo, val ocrRepo: OcrRepo) : ViewM
     val isSuccess: MutableLiveData<Boolean?> get() = _isSuccess
     var errorMessage = ""
         private set
+    var failedPage = 0
+        private set
+    var readablePageCount = 0
+        private set
     private var started = false
+    private var cancelled = false
 
     val currentPage = MutableLiveData(0)
     val pageCount = MutableLiveData(0)
+    val progress = MutableLiveData(0f)
 
     fun startOcr(documentId: String, language: String) {
         if (started) return   // don't run twice if the screen rotates
         started = true
+        cancelled = false
+        failedPage = 0
+        readablePageCount = 0
+        progress.value = 0f
 
         documentRepo.getPages(documentId) { success, msg, pages ->
+            if (cancelled) return@getPages
             when {
                 !success -> finish(documentId, msg)
                 pages.isEmpty() -> finish(documentId, "No pages found")
-                else -> processPage(documentId, language, pages, 0, null)
+                else -> {
+                    pageCount.value = pages.size
+                    processPage(documentId, language, pages, 0, null)
+                }
             }
         }
+    }
+
+    fun cancel() {
+        cancelled = true
     }
 
     // one page at a time
@@ -35,7 +53,9 @@ class OcrViewModel(val documentRepo: DocumentRepo, val ocrRepo: OcrRepo) : ViewM
         documentId: String, language: String,
         pages: List<PageModel>, index: Int, failure: String?
     ) {
+        if (cancelled) return
         if (index == pages.size) {
+            progress.value = 1f
             finish(documentId, failure)
             return
         }
@@ -44,6 +64,13 @@ class OcrViewModel(val documentRepo: DocumentRepo, val ocrRepo: OcrRepo) : ViewM
         val page = pages[index]
 
         ocrRepo.recognizeText(page, language) { success, msg, text ->
+            if (cancelled) return@recognizeText
+            if (success) {
+                readablePageCount++
+            } else if (failedPage == 0) {
+                failedPage = index + 1
+            }
+            progress.value = (index + 1f) / pages.size
             val next: (Boolean, String) -> Unit = { saved, saveMsg ->
                 val newFailure = if (!success) msg else if (!saved) saveMsg else failure
                 processPage(documentId, language, pages, index + 1, newFailure)
@@ -54,8 +81,10 @@ class OcrViewModel(val documentRepo: DocumentRepo, val ocrRepo: OcrRepo) : ViewM
     }
 
     private fun finish(documentId: String, failure: String?) {
+        if (cancelled) return
         val status = if (failure == null) "DONE" else "FAILED"
         documentRepo.updateStatus(documentId, status) { saved, saveMsg ->
+            if (cancelled) return@updateStatus
             errorMessage = failure ?: if (saved) "" else saveMsg
             _isSuccess.value = failure == null && saved
         }

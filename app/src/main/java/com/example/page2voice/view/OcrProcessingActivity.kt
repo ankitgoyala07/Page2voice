@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import com.example.page2voice.repository.DocumentRepoImpl
 import com.example.page2voice.repository.OcrRepoImpl
 import com.example.page2voice.ui.theme.Error
@@ -47,6 +50,8 @@ class OcrProcessingActivity : ComponentActivity() {
         enableEdgeToEdge()
         val documentId = intent.getStringExtra("documentId")
         val language = intent.getStringExtra("language") ?: "en"
+        val documentName = intent.getStringExtra("documentName").orEmpty()
+            .ifBlank { "My Scanned Document" }
         if (documentId == null) {
             finish()
             return
@@ -58,25 +63,46 @@ class OcrProcessingActivity : ComponentActivity() {
                 val success by viewModel.isSuccess.observeAsState()
                 val current by viewModel.currentPage.observeAsState(0)
                 val total by viewModel.pageCount.observeAsState(0)
+                val rawProgress by viewModel.progress.observeAsState(0f)
+                val animatedProgress by animateFloatAsState(
+                    targetValue = rawProgress.coerceIn(0f, 1f),
+                    animationSpec = tween(durationMillis = 450),
+                    label = "ocrProgress"
+                )
 
                 LaunchedEffect(success) {
                     val result = success ?: return@LaunchedEffect
+                    // Let the user see the completed 100% state briefly before navigating
+                    delay(800)
                     val next = if (result) OcrSuccessActivity::class.java
                     else OcrFailedActivity::class.java
                     startActivity(
                         Intent(this@OcrProcessingActivity, next)
                             .putExtras(intent)
+                            .putExtra("documentName", documentName)
+                            .putExtra("language", language)
                             .putExtra("pageCount", total)
+                            .putExtra("failedPage", viewModel.failedPage)
+                            .putExtra("readablePageCount", viewModel.readablePageCount)
+                            .putExtra("errorMessage", viewModel.errorMessage)
                     )
                     finish()
                 }
 
                 OcrProcessingScreen(
+                    documentName = documentName,
+                    language = language,
                     pageCount = total,
                     currentPage = current,
-                    progress = if (total == 0) 0f else (current - 1f) / total,
-                    onClose = { finish() },
-                    onCancel = { finish() }
+                    progress = animatedProgress,
+                    onClose = {
+                        viewModel.cancel()
+                        finish()
+                    },
+                    onCancel = {
+                        viewModel.cancel()
+                        finish()
+                    }
                 )
             }
         }
@@ -86,6 +112,7 @@ class OcrProcessingActivity : ComponentActivity() {
 @Composable
 fun OcrProcessingScreen(
     documentName: String = "My Scanned Document",
+    language: String = "en",
     pageCount: Int = 3,
     currentPage: Int = 2,
     progress: Float = 0.67f,
@@ -101,7 +128,7 @@ fun OcrProcessingScreen(
                 .padding(horizontal = 22.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            DocumentInfoCard(documentName = documentName, pageCount = pageCount)
+            DocumentInfoCard(documentName = documentName, pageCount = pageCount, language = language)
             ProcessingProgressCard(
                 currentPage = currentPage,
                 pageCount = pageCount,

@@ -82,6 +82,7 @@ class MyLibraryActivity : ComponentActivity() {
                     onDocumentClick = { document ->
                         startActivity(
                             Intent(this@MyLibraryActivity, DocumentReaderActivity::class.java)
+                                .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_ID, document.id)
                                 .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_TITLE, document.title)
                         )
                     }

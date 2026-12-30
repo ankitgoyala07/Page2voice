@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -232,25 +234,35 @@ fun ReviewScannedPagesScreen(
                                 Text("Scan a Page")
                             }
                         }
-                        previewBitmap != null -> Image(
-                            bitmap = previewBitmap!!.asImageBitmap(),
-                            contentDescription = "Page ${selectedIndex + 1}",
-                            contentScale = ContentScale.Fit,
+                        previewBitmap != null -> Box(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .padding(10.dp)
-                                .pointerInput(currentPage?.id) {
-                                    detectTransformGestures { _, pan, zoom, _ ->
-                                        val next = (zoomScale * zoom).coerceIn(1f, 3.5f)
-                                        zoomScale = next
-                                        panOffset = if (next > 1f) Offset((panOffset.x + pan.x).coerceIn(-300f, 300f), (panOffset.y + pan.y).coerceIn(-400f, 400f)) else Offset.Zero
+                                .then(
+                                    if (zoomScale <= 1f) Modifier.verticalScroll(rememberScrollState())
+                                    else Modifier
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                bitmap = previewBitmap!!.asImageBitmap(),
+                                contentDescription = "Page ${selectedIndex + 1}",
+                                contentScale = ContentScale.FillWidth,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .pointerInput(currentPage?.id) {
+                                        detectTransformGestures { _, pan, zoom, _ ->
+                                            val next = (zoomScale * zoom).coerceIn(1f, 3.5f)
+                                            zoomScale = next
+                                            panOffset = if (next > 1f) Offset((panOffset.x + pan.x).coerceIn(-300f, 300f), (panOffset.y + pan.y).coerceIn(-400f, 400f)) else Offset.Zero
+                                        }
                                     }
-                                }
-                                .pointerInput(currentPage?.id) {
-                                    detectTapGestures(onDoubleTap = { zoomScale = if (zoomScale > 1f) 1f else 2f; panOffset = Offset.Zero })
-                                }
-                                .graphicsLayer(scaleX = zoomScale, scaleY = zoomScale, translationX = panOffset.x, translationY = panOffset.y)
-                        )
+                                    .pointerInput(currentPage?.id) {
+                                        detectTapGestures(onDoubleTap = { zoomScale = if (zoomScale > 1f) 1f else 2f; panOffset = Offset.Zero })
+                                    }
+                                    .graphicsLayer(scaleX = zoomScale, scaleY = zoomScale, translationX = panOffset.x, translationY = panOffset.y)
+                            )
+                        }
                         else -> CircularProgressIndicator(color = ScanIndigoPrimary)
                     }
 

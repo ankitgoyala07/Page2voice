@@ -40,11 +40,27 @@ class OcrSuccessActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val pageCount = intent.getIntExtra("pageCount", 0)
+        val documentId = intent.getStringExtra("documentId").orEmpty()
+        val documentName = intent.getStringExtra("documentName").orEmpty()
+            .ifBlank { "My Scanned Document" }
+        val language = intent.getStringExtra("language") ?: "en"
+
         setContent {
             Page2VoiceTheme {
                 OcrSuccessScreen(
-                    pageCount = intent.getIntExtra("pageCount", 0),
+                    documentName = documentName,
+                    pageCount = pageCount,
+                    language = language,
                     onClose = { finish() },
+                    onOpenDocument = {
+                        startActivity(
+                            Intent(this, DocumentReaderActivity::class.java)
+                                .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_ID, documentId)
+                                .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_TITLE, documentName)
+                        )
+                    },
                     onReturnToLibrary = {
                         startActivity(Intent(this, MyLibraryActivity::class.java))
                         finish()
@@ -59,6 +75,7 @@ class OcrSuccessActivity : ComponentActivity() {
 fun OcrSuccessScreen(
     documentName: String = "My Scanned Document",
     pageCount: Int = 3,
+    language: String = "en",
     onClose: () -> Unit = {},
     onOpenDocument: () -> Unit = {},
     onReturnToLibrary: () -> Unit = {}
@@ -89,11 +106,11 @@ fun OcrSuccessScreen(
                 lineHeight = 20.sp,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(112.dp))
-            SuccessDocumentCard(documentName = documentName, pageCount = pageCount)
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(24.dp))
+            SuccessDocumentCard(documentName = documentName, pageCount = pageCount, language = language)
+            Spacer(Modifier.height(16.dp))
             SuccessProgressCard(pageCount = pageCount)
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(24.dp))
             Button(
                 onClick = onOpenDocument,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -118,7 +135,7 @@ fun OcrSuccessScreen(
     }
 }
 
-@Preview(name = "OCR Success", showBackground = true, widthDp = 375, heightDp = 812)
+@Preview(name = "xOCR Success", showBackground = true, widthDp = 375, heightDp = 812)
 @Composable
 private fun OcrSuccessPreview() {
     Page2VoiceTheme(dynamicColor = false) {

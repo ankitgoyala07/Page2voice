@@ -212,6 +212,7 @@ fun HomepageBody(initialTab: Int = 0) {
                     onDocumentClick = { document ->
                         activity?.startActivity(
                             Intent(activity, DocumentReaderActivity::class.java)
+                                .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_ID, document.id)
                                 .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_TITLE, document.title)
                         )
                     }
