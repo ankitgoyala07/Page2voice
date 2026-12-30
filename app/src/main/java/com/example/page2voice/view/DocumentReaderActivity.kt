@@ -378,7 +378,7 @@ private fun ReaderPlaybackPanel(
                 ReaderOptionChip(
                     label = "Voice: ${progress.voice}",
                     icon = Icons.Default.RecordVoiceOver,
-                    choices = listOf("Maya", "Aria", "River"),
+                    choices = listOf("Maya", "David (Male)", "Aria", "River"),
                     onSelected = onVoiceSelected,
                     modifier = Modifier.weight(1f)
                 )

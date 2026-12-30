@@ -137,14 +137,14 @@ class ReaderViewModel(
 
     private fun speakCurrent() {
         val text = sentences.getOrNull(current.sentenceIndex) ?: return pause()
-        // Voice names only change the pitch
+        // Keep pitch at 1.0f (or subtle natural variation) to avoid radio distortion
         val pitch = when (current.voice) {
-            "Aria" -> 0.98f
-            "River" -> 0.84f
-            else -> 0.90f
+            "Aria" -> 1.03f
+            "River" -> 0.97f
+            else -> 1.0f
         }
         val language = _document.value?.language ?: "en"
-        narrationRepo.speak(text, language, current.speed.toFloat(), pitch) { success, msg ->
+        narrationRepo.speak(text, language, current.speed.toFloat(), pitch, current.voice) { success, msg ->
             if (!success) {
                 pause()
                 _error.value = msg

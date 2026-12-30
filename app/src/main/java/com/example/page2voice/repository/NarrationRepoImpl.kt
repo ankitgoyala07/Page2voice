@@ -44,7 +44,14 @@ class NarrationRepoImpl(context: Context) : NarrationRepo {
         main.post { if (id == currentId.toString()) onFinished(success, message) }
     }
 
-    override fun speak(text: String, language: String, speed: Float, pitch: Float, callback: (Boolean, String) -> Unit) {
+    override fun speak(
+        text: String,
+        language: String,
+        speed: Float,
+        pitch: Float,
+        voiceName: String,
+        callback: (Boolean, String) -> Unit
+    ) {
         if (!ready) return callback(false, "Voice is not ready")
         val locale = when (language) {
             "en" -> Locale.US
@@ -55,33 +62,58 @@ class NarrationRepoImpl(context: Context) : NarrationRepo {
         if (langResult < TextToSpeech.LANG_AVAILABLE) {
             return callback(false, "Language not available on this phone")
         }
-        selectBestVoice(locale)
+        val preferMale = voiceName.contains("Male", ignoreCase = true) ||
+            voiceName.equals("David", ignoreCase = true)
+        val matchedMaleVoice = selectBestVoice(locale, preferMale)
         val cleanText = text.replace(Regex("\\s+"), " ").trim()
         if (cleanText.isEmpty()) {
             return callback(true, "Done")
         }
         onFinished = callback
         tts.setSpeechRate(speed.coerceIn(0.5f, 2.0f))
-        tts.setPitch(pitch.coerceIn(0.80f, 1.05f))
+        // Keep pitch at 1.0f to avoid robotic/radio pitch-shifting distortion
+        val effectivePitch = if (preferMale && !matchedMaleVoice) 0.96f else pitch.coerceIn(0.95f, 1.05f)
+        tts.setPitch(effectivePitch)
         val result = tts.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, (++currentId).toString())
         if (result != TextToSpeech.SUCCESS) callback(false, "Could not read the text")
     }
 
-    private fun selectBestVoice(locale: Locale) {
+    private fun selectBestVoice(locale: Locale, preferMale: Boolean): Boolean {
         val available = runCatching { tts.voices }.getOrNull().orEmpty()
         val matching = available.filter {
             it.locale.language == locale.language && !it.isNetworkConnectionRequired
         }
+        val maleTokens = listOf("male", "iol", "iom", "gbd", "tpd", "sfg")
+        val femaleTokens = listOf("female", "iog", "sfg-f", "tpf", "gba", "gbc")
+
+        fun isMaleVoice(v: Voice): Boolean {
+            val name = v.name.lowercase()
+            val features = v.features.orEmpty().joinToString(" ").lowercase()
+            return maleTokens.any { name.contains(it) || features.contains(it) } &&
+                !name.contains("female")
+        }
+
+        fun isFemaleVoice(v: Voice): Boolean {
+            val name = v.name.lowercase()
+            val features = v.features.orEmpty().joinToString(" ").lowercase()
+            return femaleTokens.any { name.contains(it) || features.contains(it) }
+        }
+
         val best = matching
             .sortedWith(
-                compareByDescending<Voice> { it.locale.country == locale.country }
+                compareByDescending<Voice> {
+                    if (preferMale) isMaleVoice(it) else isFemaleVoice(it)
+                }
+                    .thenByDescending { it.locale.country == locale.country }
                     .thenByDescending { it.quality }
                     .thenBy { it.latency }
             )
             .firstOrNull()
         if (best != null) {
             tts.voice = best
+            return isMaleVoice(best)
         }
+        return false
     }
 
     override fun stop() {
