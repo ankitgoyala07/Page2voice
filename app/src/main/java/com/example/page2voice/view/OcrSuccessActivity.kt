@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.page2voice.repository.ScanRepoImpl
 import com.example.page2voice.ui.theme.MainText
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.ui.theme.Primary
@@ -46,6 +47,9 @@ class OcrSuccessActivity : ComponentActivity() {
         val documentName = intent.getStringExtra("documentName").orEmpty()
             .ifBlank { "My Scanned Document" }
         val language = intent.getStringExtra("language") ?: "en"
+
+        // Clear the in-memory scan session once OCR succeeds so the next scan starts fresh
+        ScanRepoImpl().clearAll()
 
         setContent {
             Page2VoiceTheme {
