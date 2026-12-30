@@ -84,7 +84,7 @@ fun ListeningHistoryScreen(
     ) {
 
         // Listening Overview
-        ListeningOverviewCard(selectedPeriod = selectedPeriod,
+        ListeningOverviewCard(sessions = historyItems, selectedPeriod = selectedPeriod,
             periodOpen = periodOpen,
             onPeriodClick = {
                 periodOpen = true
@@ -145,11 +145,21 @@ fun ListeningHistoryScreen(
 
 @Composable
 private fun ListeningOverviewCard(
+    sessions: List<ListeningSession>,
     selectedPeriod: String,
     periodOpen: Boolean,
     onPeriodClick: () -> Unit,
     onPeriodSelect: (String) -> Unit
 ) {
+    val totalMinutes = sessions.sumOf { it.durationSeconds } / 60L
+    val timeSpent = if (totalMinutes >= 60L) {
+        "${totalMinutes / 60}h ${totalMinutes % 60}m"
+    } else {
+        "${totalMinutes}m"
+    }
+    val recent = sessions.firstOrNull()
+    val lastSession = recent?.startedAt?.let(::formatSessionDate) ?: "—"
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -237,14 +247,14 @@ private fun ListeningOverviewCard(
             MetricTile(
                 icon = Icons.Default.Headphones,
                 label = "Sessions",
-                value = "0 Sessions",
+                value = "${sessions.size} Sessions",
                 modifier = Modifier.weight(1f)
             )
 
             MetricTile(
                 icon = Icons.Default.Schedule,
                 label = "Time Spent",
-                value = "0m",
+                value = timeSpent,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -257,7 +267,7 @@ private fun ListeningOverviewCard(
             MetricTile(
                 icon = Icons.Default.History,
                 label = "Recently Played",
-                value = "—",
+                value = recent?.documentTitle ?: "—",
                 modifier = Modifier.weight(1f),
                 emphasis = true
             )
@@ -265,7 +275,7 @@ private fun ListeningOverviewCard(
             MetricTile(
                 icon = Icons.Default.CalendarMonth,
                 label = "Last Session",
-                value = "—",
+                value = lastSession,
                 modifier = Modifier.weight(1f),
                 emphasis = true
             )
