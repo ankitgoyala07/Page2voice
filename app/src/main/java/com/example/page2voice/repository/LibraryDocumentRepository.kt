@@ -116,20 +116,70 @@ class LibraryDocumentRepository(
         }
     }
 
-    fun deleteDocument(id: String, onComplete: (Boolean, String) -> Unit) {
+    fun renameDocument(
+        document: LibraryDocument,
+        newTitle: String,
+        onComplete: (Boolean, String) -> Unit
+    ) {
+        val userId = currentUserId()
+        if (userId == null) {
+            onComplete(false, "Sign in to rename a document.")
+            return
+        }
+        val trimmed = newTitle.trim()
+        if (trimmed.isEmpty()) {
+            onComplete(false, "Document name cannot be empty.")
+            return
+        }
+        val root = if (document.documentType.equals("SCANNED", ignoreCase = true)) {
+            "documents"
+        } else {
+            "libraryDocuments"
+        }
+        database.getReference(root).child(userId).child(document.id).child("title")
+            .setValue(trimmed)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    onComplete(true, "Document renamed.")
+                } else {
+                    onComplete(false, task.exception?.localizedMessage ?: "Could not rename the document.")
+                }
+            }
+    }
+
+    fun deleteDocument(document: LibraryDocument, onComplete: (Boolean, String) -> Unit) {
         val userId = currentUserId()
         if (userId == null) {
             onComplete(false, "Sign in to delete a library entry.")
             return
         }
 
-        database.getReference("libraryDocuments").child(userId).child(id).removeValue()
-            .addOnCompleteListener { task ->
+        if (document.documentType.equals("SCANNED", ignoreCase = true)) {
+            val updates = hashMapOf<String, Any?>(
+                "documents/$userId/${document.id}" to null,
+                "pages/$userId/${document.id}" to null,
+                "progress/$userId/${document.id}" to null
+            )
+            database.reference.updateChildren(updates).addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     onComplete(true, "Removed from your library.")
                 } else {
-                    onComplete(false, task.exception?.localizedMessage ?: "Could not delete the entry.")
+                    onComplete(false, task.exception?.localizedMessage ?: "Could not delete the document.")
                 }
             }
+        } else {
+            database.getReference("libraryDocuments").child(userId).child(document.id).removeValue()
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        onComplete(true, "Removed from your library.")
+                    } else {
+                        onComplete(false, task.exception?.localizedMessage ?: "Could not delete the entry.")
+                    }
+                }
+        }
+    }
+
+    fun deleteDocument(id: String, onComplete: (Boolean, String) -> Unit) {
+        deleteDocument(LibraryDocument(id = id, documentType = "LIBRARY"), onComplete)
     }
 }

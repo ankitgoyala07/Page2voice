@@ -105,6 +105,8 @@ fun MyLibraryBody(onDocumentClick: (LibraryDocument) -> Unit = {}) {
     var isLoading by remember { mutableStateOf(!isPreview) }
     var libraryError by remember { mutableStateOf<String?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
+    var pendingEdit by remember { mutableStateOf<LibraryDocument?>(null) }
+    var editTitle by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<LibraryDocument?>(null) }
     var newTitle by remember { mutableStateOf("") }
     var newAuthor by remember { mutableStateOf("") }
@@ -260,9 +262,17 @@ fun MyLibraryBody(onDocumentClick: (LibraryDocument) -> Unit = {}) {
                         )
                     } else {
                         visibleDocuments.forEach { document ->
-                            LibraryBookCard(document = document, onOpen = { onDocumentClick(document) }) {
-                                pendingDelete = document
-                            }
+                            LibraryBookCard(
+                                document = document,
+                                onOpen = { onDocumentClick(document) },
+                                onEdit = {
+                                    editTitle = document.title
+                                    pendingEdit = document
+                                },
+                                onDelete = {
+                                    pendingDelete = document
+                                }
+                            )
                             Spacer(modifier = Modifier.height(12.dp))
                         }
                     }
@@ -323,15 +333,44 @@ fun MyLibraryBody(onDocumentClick: (LibraryDocument) -> Unit = {}) {
         )
     }
 
+    pendingEdit?.let { document ->
+        AlertDialog(
+            onDismissRequest = { pendingEdit = null },
+            title = { Text("Edit document name") },
+            text = {
+                OutlinedTextField(
+                    value = editTitle,
+                    onValueChange = { editTitle = it },
+                    label = { Text("Document name") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = editTitle.isNotBlank(),
+                    onClick = {
+                        repository?.renameDocument(document, editTitle) { success, message ->
+                            if (!success) libraryError = message
+                            pendingEdit = null
+                        }
+                    }
+                ) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingEdit = null }) { Text("Cancel") }
+            }
+        )
+    }
+
     pendingDelete?.let { document ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete library entry?") },
+            title = { Text("Delete document?") },
             text = { Text("\"${document.title}\" will be removed from your library.") },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        repository?.deleteDocument(document.id) { success, message ->
+                        repository?.deleteDocument(document) { success, message ->
                             if (!success) libraryError = message
                             pendingDelete = null
                         }
@@ -346,7 +385,12 @@ fun MyLibraryBody(onDocumentClick: (LibraryDocument) -> Unit = {}) {
 }
 
 @Composable
-private fun LibraryBookCard(document: LibraryDocument, onOpen: () -> Unit, onDelete: () -> Unit) {
+private fun LibraryBookCard(
+    document: LibraryDocument,
+    onOpen: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
     var menuExpanded by remember(document.id) { mutableStateOf(false) }
     val cover = document.title.split(Regex("\\s+")).take(2).joinToString("\n") { it.take(7).uppercase() }
     Column(
@@ -390,6 +434,20 @@ private fun LibraryBookCard(document: LibraryDocument, onOpen: () -> Unit, onDel
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false }
                         ) {
+                            DropdownMenuItem(
+                                text = { Text("Open Document") },
+                                onClick = {
+                                    menuExpanded = false
+                                    onOpen()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Edit Name") },
+                                onClick = {
+                                    menuExpanded = false
+                                    onEdit()
+                                }
+                            )
                             DropdownMenuItem(
                                 text = { Text("Delete") },
                                 onClick = {
