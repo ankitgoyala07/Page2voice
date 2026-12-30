@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
+import android.util.Log
 import com.cloudinary.Cloudinary
 import com.cloudinary.utils.ObjectUtils
 import java.util.concurrent.Executors
@@ -13,9 +14,9 @@ import java.util.concurrent.Executors
 class ProfileImageRepoImpl : ProfileImageRepo {
     private val cloudinary = Cloudinary(
         mapOf(
-            "cloud_name" to "replace with yours....",
-            "api_key" to "replace with yours....",
-            "api_secret" to "replace with yours...."
+            "cloud_name" to "qol3zwwb",
+            "api_key" to "264456657567583",
+            "api_secret" to "dOAHE3vZMo9axk_LzbFU_ASI6bE"
         )
     )
     override fun uploadImage(context: Context, imageUri: Uri, callback: (String?) -> Unit) {
@@ -28,12 +29,16 @@ class ProfileImageRepoImpl : ProfileImageRepo {
                     cloudinary.uploader().upload(it, ObjectUtils.asMap("resource_type", "image"))
                 }
                 val imageUrl = response["secure_url"] as? String
+                if (imageUrl.isNullOrBlank()) {
+                    Log.w("ProfileImageUpload", "Upload response did not contain a secure URL")
+                }
 
                 Handler(Looper.getMainLooper()).post {
                     callback(imageUrl)
                 }
 
             } catch (e: Exception) {
+                Log.e("ProfileImageUpload", "Profile photo upload failed", e)
                 Handler(Looper.getMainLooper()).post {
                     callback(null)
                 }
