@@ -1,6 +1,10 @@
 package com.example.page2voice.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.example.page2voice.model.ListeningSession
 import com.example.page2voice.repository.ListeningSessionRepository
 import java.util.UUID
@@ -8,6 +12,20 @@ import java.util.UUID
 class ListeningSessionViewModel(
     private val repository: ListeningSessionRepository = ListeningSessionRepository()
 ) : ViewModel() {
+    private val _historyItems = mutableStateListOf<ListeningSession>()
+    val historyItems: List<ListeningSession> get() = _historyItems
+
+    var isHistorySignedIn by mutableStateOf(false)
+        private set
+
+    var isHistoryLoading by mutableStateOf(false)
+        private set
+
+    var historyError by mutableStateOf<String?>(null)
+        private set
+
+    private var historySubscription: ListeningSessionRepository.Subscription? = null
+
     private var activeSessionId: String? = null
     private var activeTitle: String = ""
     private var startedAt: Long = 0L
