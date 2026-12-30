@@ -62,8 +62,7 @@ class NarrationRepoImpl(context: Context) : NarrationRepo {
         if (langResult < TextToSpeech.LANG_AVAILABLE) {
             return callback(false, "Language not available on this phone")
         }
-        val preferMale = voiceName.contains("Male", ignoreCase = true) ||
-            voiceName.equals("David", ignoreCase = true)
+        val preferMale = voiceName.equals("David", ignoreCase = true)
         val matchedMaleVoice = selectBestVoice(locale, preferMale)
         val cleanText = text.replace(Regex("\\s+"), " ").trim()
         if (cleanText.isEmpty()) {
@@ -71,7 +70,8 @@ class NarrationRepoImpl(context: Context) : NarrationRepo {
         }
         onFinished = callback
         tts.setSpeechRate(speed.coerceIn(0.5f, 2.0f))
-        tts.setPitch(pitch.coerceIn(0.95f, 1.05f))
+        val effectivePitch = if (preferMale && !matchedMaleVoice) 0.82f else pitch.coerceIn(0.95f, 1.05f)
+        tts.setPitch(effectivePitch)
         val result = tts.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, (++currentId).toString())
         if (result != TextToSpeech.SUCCESS) callback(false, "Could not read the text")
     }
