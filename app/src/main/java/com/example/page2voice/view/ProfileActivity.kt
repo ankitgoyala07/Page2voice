@@ -22,10 +22,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.example.page2voice.R
 import com.example.page2voice.model.UserModel
 import com.example.page2voice.ui.theme.*
@@ -121,21 +123,7 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             // Avatar initials MM
-                            Box(
-                                modifier = Modifier
-                                    .size(64.dp)
-                                    .clip(CircleShape)
-                                    .background(Primary.copy(alpha = 0.15f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = profile.fullName.split(" ").filter { it.isNotBlank() }.take(2)
-                                        .joinToString("") { it.take(1).uppercase() }.ifEmpty { "U" },
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Primary
-                                )
-                            }
+                            ProfileAvatar(profile.profilePictureUrl, profile.fullName, Modifier.size(64.dp))
 
                             Spacer(modifier = Modifier.width(16.dp))
 
@@ -395,6 +383,30 @@ fun ProfileScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
             }
+        }
+    }
+}
+
+@Composable
+fun ProfileAvatar(image: Any?, name: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.clip(CircleShape).background(Primary.copy(alpha = 0.15f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = name.split(" ").filter { it.isNotBlank() }.take(2)
+                .joinToString("") { it.take(1).uppercase() }.ifEmpty { "U" },
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = Primary
+        )
+        if (image != null && image != "") {
+            AsyncImage(
+                model = image,
+                contentDescription = "Profile photo",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 }

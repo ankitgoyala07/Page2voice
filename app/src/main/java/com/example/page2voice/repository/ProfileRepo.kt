@@ -11,6 +11,7 @@ object ProfileRepo {
     private const val PREFS_NAME = "page2voice_settings"
     private const val KEY_FULL_NAME = "full_name"
     private const val KEY_EMAIL = "email"
+    private const val KEY_PICTURE_URL = "profile_picture_url"
 
     var profile by mutableStateOf(UserModel())
         private set
@@ -19,7 +20,8 @@ object ProfileRepo {
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         profile = profile.copy(
             fullName = prefs.getString(KEY_FULL_NAME, "") ?: "",
-            email = prefs.getString(KEY_EMAIL, "") ?: ""
+            email = prefs.getString(KEY_EMAIL, "") ?: "",
+            profilePictureUrl = prefs.getString(KEY_PICTURE_URL, null)
         )
     }
 
@@ -50,11 +52,24 @@ object ProfileRepo {
         }
     }
 
+    fun updateImage(context: Context, imageUrl: String, callback: (Boolean, String) -> Unit) {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId == null) {
+            callback(false, "Could not save profile photo")
+            return
+        }
+        UserRepoImpl().updateProfilePicture(userId, imageUrl) { success, message ->
+            if (success) saveLocal(context, profile.copy(userId = userId, profilePictureUrl = imageUrl))
+            callback(success, message)
+        }
+    }
+
     private fun saveLocal(context: Context, user: UserModel) {
         profile = user
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
             .putString(KEY_FULL_NAME, user.fullName)
             .putString(KEY_EMAIL, user.email)
+            .putString(KEY_PICTURE_URL, user.profilePictureUrl)
             .apply()
     }
 }
