@@ -64,4 +64,35 @@ class ListeningSessionViewModel(
     fun stopListening() {
         pauseListening()
     }
+
+    fun loadListeningHistory() {
+        historySubscription?.let(repository::removeObserver)
+        historySubscription = null
+        isHistoryLoading = true
+        historyError = null
+        _historyItems.clear()
+
+        val subscription = repository.observeSessions(
+            onSessionsChanged = { sessions ->
+                isHistorySignedIn = true
+                isHistoryLoading = false
+                historyError = null
+                _historyItems.clear()
+                _historyItems.addAll(sessions)
+            },
+            onError = { message ->
+                historyError = message
+                isHistoryLoading = false
+            }
+        )
+        historySubscription = subscription
+        isHistorySignedIn = subscription != null
+        if (subscription == null) isHistoryLoading = false
+    }
+
+    override fun onCleared() {
+        historySubscription?.let(repository::removeObserver)
+        historySubscription = null
+        super.onCleared()
+    }
 }
