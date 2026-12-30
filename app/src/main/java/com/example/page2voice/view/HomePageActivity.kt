@@ -43,6 +43,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.page2voice.R
 import com.example.page2voice.repository.SettingsRepoImpl
+import com.example.page2voice.repository.ProfileRepo
 import com.example.page2voice.ui.theme.Background
 import com.example.page2voice.ui.theme.MainText
 import com.example.page2voice.ui.theme.Page2VoiceTheme
@@ -54,6 +55,7 @@ class HomePageActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         SettingsRepoImpl.load(this)
+        ProfileRepo.sync(this)
         val initialTab = intent.getIntExtra("selected_tab", 0)
         setContent {
             Page2VoiceTheme {
@@ -143,7 +145,7 @@ fun HomepageBody(initialTab: Int = 0) {
             when (selectedIndex) {
                 0 -> HomeScreen(
                     documents = documents,
-                    userFirstName = SettingsRepoImpl.state.fullName
+                    userFirstName = ProfileRepo.profile.fullName
                         .trim()
                         .substringBefore(" ")
                         .ifEmpty { "Manish" },

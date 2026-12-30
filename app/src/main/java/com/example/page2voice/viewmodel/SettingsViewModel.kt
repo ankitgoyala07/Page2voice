@@ -12,27 +12,6 @@ class SettingsViewModel(val repo: SettingsRepo) : ViewModel() {
     var settings by mutableStateOf(repo.getSettings())
         private set
 
-    fun getInitials(): String {
-        val parts = settings.fullName.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        return when {
-            parts.isEmpty() -> "U"
-            parts.size == 1 -> parts[0].take(2).uppercase()
-            else -> "${parts.first().first()}${parts.last().first()}".uppercase()
-        }
-    }
-
-    fun syncProfile() {
-        repo.syncFirebaseProfile { updated ->
-            settings = updated
-        }
-    }
-
-    fun updateProfile(fullName: String, email: String, callback: (Boolean, String) -> Unit) {
-        repo.updateProfile(fullName, email) { success, msg ->
-            settings = repo.getSettings()
-            callback(success, msg)
-        }
-    }
 
     fun updateLanguage(language: String) {
         repo.updateLanguage(language)

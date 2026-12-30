@@ -4,8 +4,7 @@ import com.example.page2voice.model.SettingsModel
 
 interface SettingsRepo {
     fun getSettings(): SettingsModel
-    fun syncFirebaseProfile(callback: (SettingsModel) -> Unit)
-    fun updateProfile(fullName: String, email: String, callback: (Boolean, String) -> Unit)
+
     fun updateLanguage(language: String)
     fun updateTheme(theme: String)
     fun updateFontSize(fontSize: String)

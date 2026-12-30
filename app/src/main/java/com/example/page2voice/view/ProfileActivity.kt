@@ -26,15 +26,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.R
+import com.example.page2voice.model.UserModel
+import com.example.page2voice.repository.ProfileRepo
 import com.example.page2voice.ui.theme.*
 
 class ProfileActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        ProfileRepo.sync(this)
         setContent {
             Page2VoiceTheme {
                 ProfileScreen(
+                    profile = ProfileRepo.profile,
                     onEditProfileClick = {
                         val intent = Intent(this@ProfileActivity, EditProfile::class.java)
                         startActivity(intent)
@@ -55,6 +59,7 @@ class ProfileActivity : ComponentActivity() {
 
 @Composable
 fun ProfileScreen(
+    profile: UserModel = UserModel(),
     onEditProfileClick: () -> Unit = {},
     onViewStatsClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {}
@@ -121,7 +126,8 @@ fun ProfileScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "MM",
+                                    text = profile.fullName.split(" ").filter { it.isNotBlank() }.take(2)
+                                        .joinToString("") { it.take(1).uppercase() }.ifEmpty { "U" },
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Primary
@@ -138,7 +144,7 @@ fun ProfileScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Text(
-                                        text = "Manish Maharjan",
+                                        text = profile.fullName.ifBlank { "User" },
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MainText
@@ -163,7 +169,7 @@ fun ProfileScreen(
                                 }
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "manish@example.com",
+                                    text = profile.email,
                                     fontSize = 14.sp,
                                     color = SecondaryText
                                 )

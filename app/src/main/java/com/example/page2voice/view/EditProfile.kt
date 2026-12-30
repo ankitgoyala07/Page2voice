@@ -31,18 +31,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.ui.theme.*
+import com.example.page2voice.repository.ProfileRepo
 
 class EditProfile : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        ProfileRepo.sync(this)
         setContent {
             Page2VoiceTheme {
                 EditProfileScreen(
+                    initialName = ProfileRepo.profile.fullName,
                     onBackClick = { finish() },
-                    onSaveChanges = { _, _, _, _ ->
-                        Toast.makeText(this, "Profile updated successfully", Toast.LENGTH_SHORT).show()
-                        finish()
+                    onSaveChanges = { name, _, _, _ ->
+                        ProfileRepo.updateName(this, name) { success, message ->
+                            Toast.makeText(this, if (success) "Profile name updated" else message, Toast.LENGTH_SHORT).show()
+                            if (success) finish()
+                        }
                     }
                 )
             }
@@ -52,10 +57,11 @@ class EditProfile : ComponentActivity() {
 
 @Composable
 fun EditProfileScreen(
+    initialName: String = "",
     onBackClick: () -> Unit = {},
     onSaveChanges: (String, String, String, String) -> Unit = { _, _, _, _ -> }
 ) {
-    var fullName by remember { mutableStateOf("Manish Maharjan") }
+    var fullName by remember(initialName) { mutableStateOf(initialName) }
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
