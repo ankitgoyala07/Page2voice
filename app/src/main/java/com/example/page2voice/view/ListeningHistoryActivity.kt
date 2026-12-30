@@ -102,7 +102,7 @@ fun ListeningHistoryScreen(
             shape = RoundedCornerShape(9.dp)
         ) {
             Text(
-                text = "All History (${historyItems.size})",
+                text = "$selectedPeriod (${historyItems.size})",
                 modifier = Modifier.padding(
                     horizontal = 16.dp,
                     vertical = 9.dp
