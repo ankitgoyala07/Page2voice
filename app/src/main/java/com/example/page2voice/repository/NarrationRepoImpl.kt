@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import java.util.Locale
 
 class NarrationRepoImpl(context: Context) : NarrationRepo {
@@ -54,15 +55,33 @@ class NarrationRepoImpl(context: Context) : NarrationRepo {
         if (langResult < TextToSpeech.LANG_AVAILABLE) {
             return callback(false, "Language not available on this phone")
         }
+        selectBestVoice(locale)
         val cleanText = text.replace(Regex("\\s+"), " ").trim()
         if (cleanText.isEmpty()) {
             return callback(true, "Done")
         }
         onFinished = callback
         tts.setSpeechRate(speed.coerceIn(0.5f, 2.0f))
-        tts.setPitch(pitch.coerceIn(0.85f, 1.15f))
+        tts.setPitch(pitch.coerceIn(0.80f, 1.05f))
         val result = tts.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, (++currentId).toString())
         if (result != TextToSpeech.SUCCESS) callback(false, "Could not read the text")
+    }
+
+    private fun selectBestVoice(locale: Locale) {
+        val available = runCatching { tts.voices }.getOrNull().orEmpty()
+        val matching = available.filter {
+            it.locale.language == locale.language && !it.isNetworkConnectionRequired
+        }
+        val best = matching
+            .sortedWith(
+                compareByDescending<Voice> { it.locale.country == locale.country }
+                    .thenByDescending { it.quality }
+                    .thenBy { it.latency }
+            )
+            .firstOrNull()
+        if (best != null) {
+            tts.voice = best
+        }
     }
 
     override fun stop() {
