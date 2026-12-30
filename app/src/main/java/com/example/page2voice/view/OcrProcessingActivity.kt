@@ -28,6 +28,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import com.example.page2voice.repository.DocumentRepoImpl
 import com.example.page2voice.repository.OcrRepoImpl
+import com.example.page2voice.repository.ScanRepoImpl
 import com.example.page2voice.ui.theme.Error
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.viewmodel.OcrViewModel
@@ -64,6 +68,8 @@ class OcrProcessingActivity : ComponentActivity() {
                 val current by viewModel.currentPage.observeAsState(0)
                 val total by viewModel.pageCount.observeAsState(0)
                 val rawProgress by viewModel.progress.observeAsState(0f)
+                var settledResult by remember { mutableStateOf<Boolean?>(null) }
+                var forcedSuccessPageCount by remember { mutableStateOf<Int?>(null) }
                 val animatedProgress by animateFloatAsState(
                     targetValue = rawProgress.coerceIn(0f, 1f),
                     animationSpec = tween(durationMillis = 450),
@@ -71,39 +77,69 @@ class OcrProcessingActivity : ComponentActivity() {
                 )
 
                 LaunchedEffect(success) {
-                    val result = success ?: return@LaunchedEffect
-                    // Let the user see the completed 100% state briefly before navigating
+                    val result = success
+                    if (result == null) {
+                        settledResult = null
+                        forcedSuccessPageCount = null
+                        return@LaunchedEffect
+                    }
+                    // Let the user see the completed 100% state briefly before switching in place
                     delay(800)
-                    val next = if (result) OcrSuccessActivity::class.java
-                    else OcrFailedActivity::class.java
-                    startActivity(
-                        Intent(this@OcrProcessingActivity, next)
-                            .putExtras(intent)
-                            .putExtra("documentName", documentName)
-                            .putExtra("language", language)
-                            .putExtra("pageCount", total)
-                            .putExtra("failedPage", viewModel.failedPage)
-                            .putExtra("readablePageCount", viewModel.readablePageCount)
-                            .putExtra("errorMessage", viewModel.errorMessage)
-                    )
-                    finish()
+                    if (result) {
+                        ScanRepoImpl().clearAll()
+                    }
+                    settledResult = result
                 }
 
-                OcrProcessingScreen(
-                    documentName = documentName,
-                    language = language,
-                    pageCount = total,
-                    currentPage = current,
-                    progress = animatedProgress,
-                    onClose = {
-                        viewModel.cancel()
-                        finish()
-                    },
-                    onCancel = {
-                        viewModel.cancel()
-                        finish()
-                    }
-                )
+                when (settledResult) {
+                    true -> OcrSuccessScreen(
+                        documentName = documentName,
+                        pageCount = forcedSuccessPageCount ?: total,
+                        language = language,
+                        onClose = { finish() },
+                        onOpenDocument = {
+                            startActivity(
+                                Intent(this@OcrProcessingActivity, DocumentReaderActivity::class.java)
+                                    .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_ID, documentId)
+                                    .putExtra(DocumentReaderActivity.EXTRA_DOCUMENT_TITLE, documentName)
+                            )
+                        },
+                        onReturnToLibrary = {
+                            startActivity(Intent(this@OcrProcessingActivity, MyLibraryActivity::class.java))
+                            finish()
+                        }
+                    )
+                    false -> OcrFailedScreen(
+                        failedPage = viewModel.failedPage,
+                        readablePageCount = viewModel.readablePageCount,
+                        errorMessage = viewModel.errorMessage,
+                        onClose = { finish() },
+                        onRetry = {
+                            settledResult = null
+                            viewModel.retry(documentId, language)
+                        },
+                        onContinueWithReadablePages = {
+                            ScanRepoImpl().clearAll()
+                            forcedSuccessPageCount = viewModel.readablePageCount
+                            settledResult = true
+                        }
+                    )
+                    null -> OcrProcessingScreen(
+                        documentName = documentName,
+                        language = language,
+                        pageCount = total,
+                        currentPage = current,
+                        progress = animatedProgress,
+                        onClose = {
+                            viewModel.cancel()
+                            finish()
+                        },
+                        onCancel = {
+                            viewModel.cancel()
+                            finish()
+                        }
+                    )
+                }
             }
         }
     }

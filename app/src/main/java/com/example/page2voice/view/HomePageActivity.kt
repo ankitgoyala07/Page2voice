@@ -189,16 +189,7 @@ fun HomepageBody(initialTab: Int = 0) {
                     errorMessage = viewModel.errorMessage,
                     onScanClick = {
                         activity?.let { act ->
-                            val hasCamera = ContextCompat.checkSelfPermission(
-                                act,
-                                Manifest.permission.CAMERA
-                            ) == PackageManager.PERMISSION_GRANTED
-                            val target = if (hasCamera) {
-                                ScanDocumentActivity::class.java
-                            } else {
-                                CameraPermissionActivity::class.java
-                            }
-                            act.startActivity(Intent(act, target))
+                            act.startActivity(Intent(act, CameraPermissionActivity::class.java))
                         }
                     },
                     onUploadClick = {

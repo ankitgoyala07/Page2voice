@@ -26,9 +26,21 @@ class OcrViewModel(val documentRepo: DocumentRepo, val ocrRepo: OcrRepo) : ViewM
     fun startOcr(documentId: String, language: String) {
         if (started) return   // don't run twice if the screen rotates
         started = true
+        runOcr(documentId, language)
+    }
+
+    fun retry(documentId: String, language: String) {
+        started = true
+        _isSuccess.value = null
+        currentPage.value = 0
+        runOcr(documentId, language)
+    }
+
+    private fun runOcr(documentId: String, language: String) {
         cancelled = false
         failedPage = 0
         readablePageCount = 0
+        errorMessage = ""
         progress.value = 0f
 
         documentRepo.getPages(documentId) { success, msg, pages ->
