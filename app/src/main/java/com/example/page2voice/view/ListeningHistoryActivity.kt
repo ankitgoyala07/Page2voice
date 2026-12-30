@@ -25,19 +25,56 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.ui.theme.*
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.page2voice.model.ListeningSession
+import com.example.page2voice.viewmodel.ListeningSessionViewModel
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+@Composable
+fun ListeningHistoryRoute(modifier: Modifier = Modifier) {
+    val viewModel: ListeningSessionViewModel = viewModel()
+    LaunchedEffect(viewModel) {
+        viewModel.loadListeningHistory()
+    }
+
+    ListeningHistoryScreen(
+        modifier = modifier,
+        sessions = viewModel.historyItems,
+        isSignedIn = viewModel.isHistorySignedIn,
+        isLoading = viewModel.isHistoryLoading,
+        errorMessage = viewModel.historyError
+    )
+}
 
 @Composable
 fun ListeningHistoryScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sessions: List<ListeningSession> = emptyList(),
+    isSignedIn: Boolean = true,
+    isLoading: Boolean = false,
+    errorMessage: String? = null
 ) {
-    var selectedPeriod by remember { mutableStateOf("All-Time")
+    var selectedPeriod by remember { mutableStateOf("All-Time") }
+    var periodOpen by remember { mutableStateOf(false) }
+    val historyItems = remember(sessions, selectedPeriod) {
+        val now = System.currentTimeMillis()
+        val cutoff = when (selectedPeriod) {
+            "This Week" -> now - 7L * 24L * 60L * 60L * 1000L
+            "This Month" -> Calendar.getInstance().apply {
+                timeInMillis = now
+                set(Calendar.DAY_OF_MONTH, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            else -> Long.MIN_VALUE
+        }
+        sessions.filter { it.startedAt >= cutoff }.sortedByDescending { it.startedAt }
     }
-
-    var periodOpen by remember { mutableStateOf(false)
-    }
-
-    // Empty until real listening data is connected.
-    val historyItems = emptyList<String>()
 
     Column(
         modifier = modifier
