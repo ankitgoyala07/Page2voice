@@ -351,6 +351,47 @@ private fun EmptyListeningHistory() {
         )
     }
 }
+
+@Composable
+private fun ListeningHistoryMessage(message: String) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(message, color = ListeningHistorySecondaryText, fontSize = 14.sp, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun ListeningHistorySessionCard(session: ListeningSession) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = ListeningHistorySurface,
+        tonalElevation = 1.dp
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.Headphones, contentDescription = null, tint = ListeningHistoryPrimary)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(session.documentTitle, color = ListeningHistoryText, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(formatSessionDate(session.startedAt), color = ListeningHistorySecondaryText, fontSize = 12.sp)
+            }
+            Text(formatSessionDuration(session.durationSeconds), color = ListeningHistoryPrimaryDark, fontSize = 12.sp)
+        }
+    }
+}
+
+private fun formatSessionDate(timestamp: Long): String =
+    SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(Date(timestamp))
+
+private fun formatSessionDuration(seconds: Long): String {
+    val minutes = seconds / 60L
+    return if (minutes >= 60L) "${minutes / 60}h ${minutes % 60}m" else "${minutes}m"
+}
 @Preview(showBackground = true)
 @Composable
 fun ListeningHistoryPreview() {
