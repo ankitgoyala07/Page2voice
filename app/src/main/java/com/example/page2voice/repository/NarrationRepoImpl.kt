@@ -71,20 +71,16 @@ class NarrationRepoImpl(context: Context) : NarrationRepo {
         }
         onFinished = callback
         tts.setSpeechRate(speed.coerceIn(0.5f, 2.0f))
-        // Keep pitch at 1.0f to avoid robotic/radio pitch-shifting distortion
-        val effectivePitch = if (preferMale && !matchedMaleVoice) 0.96f else pitch.coerceIn(0.95f, 1.05f)
-        tts.setPitch(effectivePitch)
+        tts.setPitch(pitch.coerceIn(0.95f, 1.05f))
         val result = tts.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, (++currentId).toString())
         if (result != TextToSpeech.SUCCESS) callback(false, "Could not read the text")
     }
 
     private fun selectBestVoice(locale: Locale, preferMale: Boolean): Boolean {
         val available = runCatching { tts.voices }.getOrNull().orEmpty()
-        val matching = available.filter {
-            it.locale.language == locale.language && !it.isNetworkConnectionRequired
-        }
-        val maleTokens = listOf("male", "iol", "iom", "gbd", "tpd", "sfg")
-        val femaleTokens = listOf("female", "iog", "sfg-f", "tpf", "gba", "gbc")
+        val matching = available.filter { it.locale.language == locale.language }
+        val maleTokens = listOf("male", "iol", "iom", "gbd", "tpd", "sfg", "en-us-x-tpd", "en-us-x-iom")
+        val femaleTokens = listOf("female", "iog", "tpf", "gba", "gbc", "en-us-x-tpf", "en-us-x-sfg")
 
         fun isMaleVoice(v: Voice): Boolean {
             val name = v.name.lowercase()
@@ -104,9 +100,9 @@ class NarrationRepoImpl(context: Context) : NarrationRepo {
                 compareByDescending<Voice> {
                     if (preferMale) isMaleVoice(it) else isFemaleVoice(it)
                 }
-                    .thenByDescending { it.locale.country == locale.country }
                     .thenByDescending { it.quality }
-                    .thenBy { it.latency }
+                    .thenByDescending { it.locale.country == locale.country }
+                    .thenBy { it.isNetworkConnectionRequired }
             )
             .firstOrNull()
         if (best != null) {
