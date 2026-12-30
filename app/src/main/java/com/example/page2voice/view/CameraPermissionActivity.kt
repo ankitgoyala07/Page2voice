@@ -29,13 +29,16 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -157,116 +160,125 @@ private fun CameraPermissionScreen(onBack: () -> Unit) {
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 22.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) {
-                    Icon(painterResource(R.drawable.ic_back_arrow), contentDescription = "Back", tint = CameraPermissionPurple, modifier = Modifier.size(22.dp))
+                OutlinedButton(
+                    onClick = onBack,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, CameraPermissionCardBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = CameraPermissionWhite,
+                        contentColor = CameraPermissionPurple
+                    ),
+                    modifier = Modifier.height(40.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("Back", fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 }
                 Text(
-                    "Camera Permission",
-                    color = CameraPermissionPurple,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Serif
+                    "Scan Document",
+                    color = CameraPermissionTitle,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold
                 )
-                IconButton(onClick = {}, enabled = false, modifier = Modifier.size(42.dp)) {
-                    Icon(painterResource(R.drawable.ic_flash), contentDescription = "Flash disabled", tint = CameraPermissionFlash, modifier = Modifier.size(22.dp))
-                }
             }
 
-            Column(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+            Spacer(Modifier.height(20.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = CameraPermissionWhite),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                border = BorderStroke(1.dp, CameraPermissionCardBorder)
             ) {
-                Box(
-                    modifier = Modifier.size(88.dp).clip(CircleShape).background(CameraPermissionHalo),
-                    contentAlignment = Alignment.Center
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
-                        modifier = Modifier.size(58.dp).clip(CircleShape).background(CameraPermissionPurple),
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(CircleShape)
+                            .background(CameraPermissionHalo),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(painterResource(R.drawable.ic_scan_document), contentDescription = null, tint = CameraPermissionWhite, modifier = Modifier.size(30.dp))
+                        Icon(
+                            imageVector = Icons.Outlined.PhotoCamera,
+                            contentDescription = null,
+                            tint = CameraPermissionPurple,
+                            modifier = Modifier.size(26.dp)
+                        )
                     }
-                }
-                Spacer(Modifier.height(22.dp))
 
-                Text(
-                    "Camera access required",
-                    color = CameraPermissionTitle,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Serif,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    "Allow camera access to scan your documents, capture book pages, and convert them to audiobooks.",
-                    color = CameraPermissionBody,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp)
-                )
-                Spacer(Modifier.height(26.dp))
+                    Spacer(Modifier.height(18.dp))
 
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(13.dp),
-                    colors = CardDefaults.cardColors(containerColor = CameraPermissionWhite),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                    border = BorderStroke(0.7.dp, CameraPermissionCardBorder)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 13.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Text(
+                        "Camera access required",
+                        color = CameraPermissionTitle,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+
+                    Text(
+                        "Allow camera access to scan pages with your camera, or select a photo from your device.",
+                        color = CameraPermissionBody,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(Modifier.height(22.dp))
+
+                    Button(
+                        onClick = {
+                            if (permissionGranted) {
+                                context.startActivity(Intent(context, ScanDocumentActivity::class.java))
+                                activity?.finish()
+                            } else {
+                                cameraPermission.launch(Manifest.permission.CAMERA)
+                            }
+                        },
+                        modifier = Modifier.height(44.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CameraPermissionPurple,
+                            contentColor = CameraPermissionWhite
+                        )
                     ) {
-                        Box(
-                            modifier = Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(CameraPermissionHalo),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(painterResource(R.drawable.ic_open_book), contentDescription = null, tint = CameraPermissionPurple, modifier = Modifier.size(22.dp))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text("Multi-page batch scanning", color = CameraPermissionTitle, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                            Spacer(Modifier.height(4.dp))
-                            Text("Capture complete chapters seamlessly in one go.", color = CameraPermissionBody, fontSize = 10.sp, lineHeight = 14.sp)
-                        }
+                        Text("Allow Camera Access", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    OutlinedButton(
+                        onClick = { galleryPicker.launch("image/*") },
+                        modifier = Modifier.height(44.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, CameraPermissionCardBorder),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = CameraPermissionWhite,
+                            contentColor = CameraPermissionPurple
+                        )
+                    ) {
+                        Text("Select from gallery instead", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     }
                 }
-            }
-
-            Button(
-                onClick = {
-                    if (permissionGranted) {
-                        context.startActivity(Intent(context, ScanDocumentActivity::class.java))
-                        activity?.finish()
-                    } else {
-                        cameraPermission.launch(Manifest.permission.CAMERA)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().height(44.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CameraPermissionPurple, contentColor = CameraPermissionWhite)
-            ) {
-                Icon(painterResource(R.drawable.ic_camera), contentDescription = null, tint = CameraPermissionWhite, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(10.dp))
-                Text("Allow Camera Access", fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            }
-            TextButton(
-                onClick = { galleryPicker.launch("image/*") },
-                modifier = Modifier.fillMaxWidth().height(48.dp).padding(top = 1.dp)
-            ) {
-                Icon(painterResource(R.drawable.ic_gallery), contentDescription = null, tint = CameraPermissionPurple, modifier = Modifier.size(17.dp))
-                Spacer(Modifier.width(7.dp))
-                Text("Select from Gallery instead", color = CameraPermissionPurple, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             }
         }
     }
