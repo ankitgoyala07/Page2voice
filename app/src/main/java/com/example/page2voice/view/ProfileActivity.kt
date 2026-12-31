@@ -55,6 +55,10 @@ class ProfileActivity : ComponentActivity() {
                     onSettingsClick = {
                         val intent = Intent(this@ProfileActivity, SettingsActivity::class.java)
                         startActivity(intent)
+                    },
+                    onNotesClick = {
+                        val intent = Intent(this@ProfileActivity, NotesActivity::class.java)
+                        startActivity(intent)
                     }
                 )
             }
@@ -67,7 +71,8 @@ fun ProfileScreen(
     profile: UserModel = UserModel(),
     onEditProfileClick: () -> Unit = {},
     onViewStatsClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
+    onNotesClick: () -> Unit = {}
 ) {
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -304,6 +309,62 @@ fun ProfileScreen(
                                 )
                             }
                         }
+                    }
+                }
+
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Surface),
+                    border = BorderStroke(1.dp, Border),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onNotesClick() }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Primary.copy(alpha = 0.1f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.EditNote,
+                                contentDescription = null,
+                                tint = Primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 12.dp)
+                        ) {
+                            Text(
+                                text = "Notes & Highlights",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MainText
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "View your notes and highlights",
+                                fontSize = 13.sp,
+                                color = SecondaryText
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Arrow",
+                            tint = SecondaryText,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
 
