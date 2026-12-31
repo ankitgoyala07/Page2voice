@@ -118,15 +118,25 @@ class AiStudyToolsActivity : ComponentActivity() {
                         }
                     },
                     onGeneratorSelected = { generator ->
-                        if (generator == "Summary") {
-                            val intent = Intent(this, AiSummaryResultActivity::class.java).apply {
-                                putExtra("documentId", activeDoc?.id.orEmpty())
-                                putExtra("documentTitle", activeDoc?.title ?: "My Scanned Document")
-                                putExtra("pageCount", activeDoc?.pageCount ?: 1)
+                        when (generator) {
+                            "Summary" -> {
+                                val intent = Intent(this, AiSummaryResultActivity::class.java).apply {
+                                    putExtra("documentId", activeDoc?.id.orEmpty())
+                                    putExtra("documentTitle", activeDoc?.title ?: "My Scanned Document")
+                                    putExtra("pageCount", activeDoc?.pageCount ?: 1)
+                                }
+                                startActivity(intent)
                             }
-                            startActivity(intent)
-                        } else {
-                            Toast.makeText(this, "$generator is coming soon. Try Summary!", Toast.LENGTH_SHORT).show()
+                            "Short Answers" -> {
+                                val intent = Intent(this, PaperQuestionsActivity::class.java).apply {
+                                    putExtra("documentId", activeDoc?.id.orEmpty())
+                                    putExtra("documentTitle", activeDoc?.title ?: "My Scanned Document")
+                                }
+                                startActivity(intent)
+                            }
+                            else -> {
+                                Toast.makeText(this, "$generator is coming soon. Try Summary or Short Answers!", Toast.LENGTH_SHORT).show()
+                            }
                         }
                     },
                     onViewAll = { showAllMaterials = !showAllMaterials },
