@@ -1,5 +1,6 @@
 package com.example.page2voice.view
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -55,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -86,6 +88,7 @@ class MyLibraryActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyLibraryBody() {
+    val context = LocalContext.current
     val isPreview = LocalInspectionMode.current
     val repository = remember(isPreview) {
         if (isPreview) null else LibraryDocumentRepository()
@@ -244,9 +247,18 @@ fun MyLibraryBody() {
                         )
                     } else {
                         documents.forEach { document ->
-                            LibraryBookCard(document = document) {
-                                pendingDelete = document
-                            }
+                            LibraryBookCard(
+                                document = document,
+                                onNotes = { create ->
+                                    val intent = Intent(context, NotesActivity::class.java).apply {
+                                        putExtra(NotesActivity.DOCUMENT_ID, document.id)
+                                        putExtra(NotesActivity.DOCUMENT_TITLE, document.title)
+                                        putExtra(NotesActivity.CREATE_NOTE, create)
+                                    }
+                                    context.startActivity(intent)
+                                },
+                                onDelete = { pendingDelete = document }
+                            )
                             Spacer(modifier = Modifier.height(12.dp))
                         }
                     }
@@ -382,6 +394,7 @@ fun MyLibraryBody() {
 @Composable
 private fun LibraryBookCard(
     document: LibraryDocument,
+    onNotes: (Boolean) -> Unit,
     onDelete: () -> Unit
 ) {
     var menuExpanded by remember(document.id) { mutableStateOf(false) }
@@ -426,6 +439,14 @@ private fun LibraryBookCard(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false }
                         ) {
+                            DropdownMenuItem(
+                                text = { Text("Create Notes") },
+                                onClick = { menuExpanded = false; onNotes(true) }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Notes & Highlights") },
+                                onClick = { menuExpanded = false; onNotes(false) }
+                            )
                             DropdownMenuItem(
                                 text = { Text("Delete") },
                                 onClick = {
