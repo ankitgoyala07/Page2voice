@@ -11,8 +11,13 @@ import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import org.junit.Rule
 
 class LoginUnitTest {
+
+    @get:Rule
+    val instantTaskExecutorRule = InstantTaskExecutorRule()
 
     @Test
     fun login_success_test() {
