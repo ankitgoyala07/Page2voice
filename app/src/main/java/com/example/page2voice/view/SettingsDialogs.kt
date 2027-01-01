@@ -1,5 +1,6 @@
 package com.example.page2voice.view
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,7 +40,10 @@ internal fun SingleChoiceSettingsDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
+        containerColor = Surface,
+        titleContentColor = MainText,
+        textContentColor = MainText,
+        title = { Text(title, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = MainText) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 options.forEach { option ->
@@ -54,16 +58,25 @@ internal fun SingleChoiceSettingsDialog(
                         RadioButton(
                             selected = option == selectedOption,
                             onClick = { onSelect(option) },
-                            colors = RadioButtonDefaults.colors(selectedColor = ScanIndigoPrimary)
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = Primary,
+                                unselectedColor = SecondaryText
+                            )
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text(option, fontSize = 14.sp)
+                        Text(option, fontSize = 14.sp, color = MainText)
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close", color = ScanIndigoPrimary) }
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary, contentColor = Color.White),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Close", fontWeight = FontWeight.SemiBold)
+            }
         }
     )
 }
@@ -84,34 +97,59 @@ internal fun FontSizePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reading Font Size", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
+        containerColor = Surface,
+        titleContentColor = MainText,
+        textContentColor = MainText,
+        title = { Text("Reading Font Size", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = MainText) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(SettingsBackground)
-                        .border(0.8.dp, SettingsCardBorder, RoundedCornerShape(10.dp))
+                        .background(Background)
+                        .border(0.8.dp, Border, RoundedCornerShape(10.dp))
                         .padding(12.dp)
                 ) {
-                    Text("The quick brown fox reads every page clearly.", fontFamily = FontFamily.Serif, fontSize = previewSp, color = SettingsTitleText)
+                    Text(
+                        "The quick brown fox reads every page clearly.",
+                        fontFamily = FontFamily.Serif,
+                        fontSize = previewSp,
+                        color = MainText
+                    )
                 }
                 SettingsRepoImpl.fontSizeOptions.forEach { option ->
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable { current = option }.padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RadioButton(selected = current == option, onClick = { current = option }, colors = RadioButtonDefaults.colors(selectedColor = ScanIndigoPrimary))
-                        Text(option, fontSize = 14.sp)
+                        RadioButton(
+                            selected = current == option,
+                            onClick = { current = option },
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = Primary,
+                                unselectedColor = SecondaryText
+                            )
+                        )
+                        Text(option, fontSize = 14.sp, color = MainText)
                     }
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onConfirm(current) }, colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary)) { Text("Apply") }
+            Button(
+                onClick = { onConfirm(current) },
+                colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary, contentColor = Color.White),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Apply", fontWeight = FontWeight.SemiBold)
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel", color = Primary, fontWeight = FontWeight.SemiBold)
+            }
+        }
     )
 }
 
@@ -126,7 +164,10 @@ internal fun VoicePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Default Voice", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
+        containerColor = Surface,
+        titleContentColor = MainText,
+        textContentColor = MainText,
+        title = { Text("Default Voice", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = MainText) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 SettingsRepoImpl.voiceOptions.forEach { option ->
@@ -134,24 +175,46 @@ internal fun VoicePickerDialog(
                         modifier = Modifier.fillMaxWidth().clickable { current = option }.padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RadioButton(selected = current == option, onClick = { current = option }, colors = RadioButtonDefaults.colors(selectedColor = ScanIndigoPrimary))
-                        Text(option, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        RadioButton(
+                            selected = current == option,
+                            onClick = { current = option },
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = Primary,
+                                unselectedColor = SecondaryText
+                            )
+                        )
+                        Text(option, fontSize = 14.sp, color = MainText, modifier = Modifier.weight(1f))
                         IconButton(onClick = { current = option; onPreviewVoice(option) }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Preview", tint = ScanIndigoPrimary, modifier = Modifier.size(20.dp))
+                            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Preview", tint = Primary, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
-                OutlinedButton(onClick = { onPreviewVoice(current) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = ScanIndigoPrimary, modifier = Modifier.size(18.dp))
+                OutlinedButton(
+                    onClick = { onPreviewVoice(current) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, Primary)
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = Primary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Test Selected Voice", color = ScanIndigoPrimary, fontSize = 13.sp)
+                    Text("Test Selected Voice", color = Primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onConfirm(current) }, colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary)) { Text("Save") }
+            Button(
+                onClick = { onConfirm(current) },
+                colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary, contentColor = Color.White),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Save", fontWeight = FontWeight.SemiBold)
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel", color = Primary, fontWeight = FontWeight.SemiBold)
+            }
+        }
     )
 }
 
@@ -167,7 +230,10 @@ internal fun EditProfileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit Profile", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
+        containerColor = Surface,
+        titleContentColor = MainText,
+        textContentColor = MainText,
+        title = { Text("Edit Profile", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = MainText) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -178,10 +244,17 @@ internal fun EditProfileDialog(
             Button(
                 onClick = { onSave(name, email) },
                 enabled = name.isNotBlank() && email.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary)
-            ) { Text("Save") }
+                colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary, contentColor = Color.White),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Save", fontWeight = FontWeight.SemiBold)
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel", color = Primary, fontWeight = FontWeight.SemiBold)
+            }
+        }
     )
 }
 
@@ -209,10 +282,13 @@ internal fun DeleteAccountConfirmDialog(
 
     AlertDialog(
         onDismissRequest = { if (!loading) onDismiss() },
+        containerColor = Surface,
+        titleContentColor = SettingsDangerText,
+        textContentColor = MainText,
         title = { Text("Delete Account", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = SettingsDangerText) },
         text = {
             Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("This permanently deletes your account and saved data.", fontSize = 13.sp, color = SettingsSecondaryText)
+                Text("This permanently deletes your account and saved data.", fontSize = 13.sp, color = SecondaryText)
 
                 OutlinedTextField(
                     value = password,
@@ -234,14 +310,21 @@ internal fun DeleteAccountConfirmDialog(
                     Text(errorMsg!!, fontSize = 12.sp, color = SettingsDangerText)
                 }
 
-                Text("Reason for leaving", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SettingsTitleText)
+                Text("Reason for leaving", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MainText)
                 reasons.forEach { reason ->
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable { selectedReason = reason },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RadioButton(selected = selectedReason == reason, onClick = { selectedReason = reason }, colors = RadioButtonDefaults.colors(selectedColor = SettingsDangerText))
-                        Text(reason, fontSize = 13.sp)
+                        RadioButton(
+                            selected = selectedReason == reason,
+                            onClick = { selectedReason = reason },
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = SettingsDangerText,
+                                unselectedColor = SecondaryText
+                            )
+                        )
+                        Text(reason, fontSize = 13.sp, color = MainText)
                     }
                 }
 
@@ -257,8 +340,15 @@ internal fun DeleteAccountConfirmDialog(
                     modifier = Modifier.fillMaxWidth().clickable { confirmed = !confirmed },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Checkbox(checked = confirmed, onCheckedChange = { confirmed = it }, colors = CheckboxDefaults.colors(checkedColor = SettingsDangerText))
-                    Text("I understand this action is permanent and cannot be undone.", fontSize = 12.sp, lineHeight = 16.sp)
+                    Checkbox(
+                        checked = confirmed,
+                        onCheckedChange = { confirmed = it },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = SettingsDangerText,
+                            uncheckedColor = SecondaryText
+                        )
+                    )
+                    Text("I understand this action is permanent and cannot be undone.", fontSize = 12.sp, lineHeight = 16.sp, color = MainText)
                 }
             }
         },
@@ -273,15 +363,20 @@ internal fun DeleteAccountConfirmDialog(
                     }
                 },
                 enabled = canSubmit,
-                colors = ButtonDefaults.buttonColors(containerColor = SettingsDangerText)
+                colors = ButtonDefaults.buttonColors(containerColor = SettingsDangerText, contentColor = Color.White),
+                shape = RoundedCornerShape(10.dp)
             ) {
                 if (loading) {
                     CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                 }
-                Text("Delete Forever")
+                Text("Delete Forever", fontWeight = FontWeight.SemiBold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !loading) { Text("Cancel") } }
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !loading) {
+                Text("Cancel", color = Primary, fontWeight = FontWeight.SemiBold)
+            }
+        }
     )
 }
