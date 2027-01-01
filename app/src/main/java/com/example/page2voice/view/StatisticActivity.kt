@@ -257,14 +257,14 @@ fun ListeningStatisticsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Default.ArrowUpward,
-                                contentDescription = "Increase",
+                                imageVector = Icons.Default.CalendarMonth,
+                                contentDescription = "Active listening days",
                                 tint = Success,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "this week",
+                                text = "across ${activeDays} active days",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = Success
@@ -282,7 +282,7 @@ fun ListeningStatisticsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Document Progress",
+                        text = "Most Listened Documents",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = MainText
