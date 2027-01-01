@@ -59,6 +59,9 @@ class SettingsActivity : ComponentActivity() {
                     settings = viewModel.settings,
                     initials = viewModel.getInitials(),
                     onBack = { finish() },
+                    onProfileClick = {
+                        startActivity(Intent(this, ProfileActivity::class.java))
+                    },
                     onUpdateProfile = { name, email ->
                         viewModel.updateProfile(name, email) { _, msg ->
                             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
@@ -139,6 +142,7 @@ fun SettingsScreen(
     settings: SettingsModel = SettingsModel(),
     initials: String = "MM",
     onBack: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
     onUpdateProfile: (String, String) -> Unit = { _, _ -> },
     onUpdateLanguage: (String) -> Unit = {},
     onUpdateTheme: (String) -> Unit = {},
@@ -157,17 +161,14 @@ fun SettingsScreen(
     var query by remember { mutableStateOf("") }
     var menuOpen by remember { mutableStateOf(false) }
 
-    val isDark = settings.readingTheme == "Dark" || (settings.readingTheme == "System" && isSystemInDarkTheme())
-    val isSepia = settings.readingTheme == "Sepia"
-
-    val bgColor = when { isDark -> Color(0xFF0F172A); isSepia -> Color(0xFFF7F2E7); else -> SettingsBackground }
-    val cardColor = when { isDark -> Color(0xFF1E293B); isSepia -> Color(0xFFFDFBF5); else -> Color.White }
-    val borderColor = when { isDark -> Color(0xFF334155); isSepia -> Color(0xFFE5DAC4); else -> SettingsCardBorder }
-    val titleColor = when { isDark -> Color(0xFFF8FAFC); isSepia -> Color(0xFF2B2118); else -> SettingsTitleText }
-    val subColor = when { isDark -> Color(0xFF94A3B8); isSepia -> Color(0xFF6B5B4B); else -> SettingsSecondaryText }
-    val sectionColor = if (isDark) Color(0xFFA5B4FC) else ScanIndigoDark
-    val tileBg = if (isDark) Color(0xFF2B3563) else SettingsIconTileBg
-    val tileTint = if (isDark) Color(0xFFC7D2FE) else ScanIndigoPrimary
+    val bgColor = SettingsBackground
+    val cardColor = Surface
+    val borderColor = SettingsCardBorder
+    val titleColor = SettingsTitleText
+    val subColor = SettingsSecondaryText
+    val sectionColor = PrimaryDark
+    val tileBg = SettingsIconTileBg
+    val tileTint = Primary
 
     val q = query.trim().lowercase()
     fun match(text: String) = q.isEmpty() || text.lowercase().contains(q)
@@ -226,7 +227,7 @@ fun SettingsScreen(
                 // Profile Card
                 if (match("${settings.fullName} ${settings.email} profile")) {
                     Surface(
-                        onClick = { dialog = SettingsDialogType.EditProfile },
+                        onClick = onProfileClick,
                         shape = RoundedCornerShape(16.dp),
                         color = cardColor,
                         border = BorderStroke(0.8.dp, borderColor),
@@ -237,16 +238,11 @@ fun SettingsScreen(
                                 modifier = Modifier.size(56.dp).clip(CircleShape).background(SettingsAvatarBg),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(initials, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ScanIndigoDark)
+                                Text(initials, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = sectionColor)
                             }
                             Spacer(Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(settings.fullName, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
-                                    if (settings.isPro) {
-                                        Text("PRO", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = SettingsProBadgeText, modifier = Modifier.clip(CircleShape).background(SettingsProBadgeBg).padding(horizontal = 7.dp, vertical = 2.dp))
-                                    }
-                                }
+                                Text(settings.fullName, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(settings.email, fontSize = 12.sp, color = subColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = subColor)
@@ -328,12 +324,23 @@ fun SettingsScreen(
         }
         SettingsDialogType.Logout -> AlertDialog(
             onDismissRequest = { dialog = SettingsDialogType.None },
-            title = { Text("Log Out", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
-            text = { Text("Are you sure you want to log out of Page2Voice?") },
+            containerColor = Surface,
+            titleContentColor = MainText,
+            textContentColor = SecondaryText,
+            title = { Text("Log Out", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = MainText) },
+            text = { Text("Are you sure you want to log out of Page2Voice?", color = SecondaryText) },
             confirmButton = {
-                Button(onClick = { dialog = SettingsDialogType.None; onLogout() }, colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary)) { Text("Log Out") }
+                Button(
+                    onClick = { dialog = SettingsDialogType.None; onLogout() },
+                    colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary, contentColor = Color.White),
+                    shape = RoundedCornerShape(10.dp)
+                ) { Text("Log Out", fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = { TextButton(onClick = { dialog = SettingsDialogType.None }) { Text("Cancel") } }
+            dismissButton = {
+                TextButton(onClick = { dialog = SettingsDialogType.None }) {
+                    Text("Cancel", color = Primary, fontWeight = FontWeight.SemiBold)
+                }
+            }
         )
         SettingsDialogType.DeleteAccount -> DeleteAccountConfirmDialog({ dialog = SettingsDialogType.None }) { pwd, reason, cb ->
             onDeleteAccount(pwd, reason) { ok, err ->
@@ -343,9 +350,18 @@ fun SettingsScreen(
         }
         SettingsDialogType.About -> AlertDialog(
             onDismissRequest = { dialog = SettingsDialogType.None },
-            title = { Text("About Page2Voice", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
-            text = { Text("Page2Voice v1.0\nScan documents and listen with natural voice synthesis.") },
-            confirmButton = { TextButton(onClick = { dialog = SettingsDialogType.None }) { Text("OK", color = ScanIndigoPrimary) } }
+            containerColor = Surface,
+            titleContentColor = MainText,
+            textContentColor = SecondaryText,
+            title = { Text("About Page2Voice", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = MainText) },
+            text = { Text("Page2Voice v1.0\nScan documents and listen with natural voice synthesis.", color = SecondaryText) },
+            confirmButton = {
+                Button(
+                    onClick = { dialog = SettingsDialogType.None },
+                    colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary, contentColor = Color.White),
+                    shape = RoundedCornerShape(10.dp)
+                ) { Text("OK", fontWeight = FontWeight.SemiBold) }
+            }
         )
         SettingsDialogType.None -> Unit
     }
