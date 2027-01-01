@@ -1,116 +1,162 @@
 package com.example.page2voice.ui.theme
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
+enum class AppReadingTheme {
+    LIGHT,
+    DARK,
+    SEPIA
+}
+
+var activeReadingTheme by mutableStateOf(AppReadingTheme.LIGHT)
+
+private fun themed(light: Color, dark: Color, sepia: Color): Color = when (activeReadingTheme) {
+    AppReadingTheme.LIGHT -> light
+    AppReadingTheme.DARK -> dark
+    AppReadingTheme.SEPIA -> sepia
+}
+
 // Brand Colors
-val Primary = Color(0xFF4F46E5)
-val PrimaryDark = Color(0xFF3730A3)
-val Accent = Color(0xFF14B8A6)
+val Primary: Color
+    get() = themed(Color(0xFF4F46E5), Color(0xFF818CF8), Color(0xFF4F46E5))
+val PrimaryDark: Color
+    get() = themed(Color(0xFF3730A3), Color(0xFFA5B4FC), Color(0xFF3730A3))
+val Accent: Color
+    get() = themed(Color(0xFF14B8A6), Color(0xFF2DD4BF), Color(0xFF0D9488))
 
 // Backgrounds
-val Background = Color(0xFFF1F5F9)
-val Surface = Color(0xFFFFFFFF)
+val Background: Color
+    get() = themed(Color(0xFFF1F5F9), Color(0xFF0F172A), Color(0xFFF5EFE0))
+val Surface: Color
+    get() = themed(Color(0xFFFFFFFF), Color(0xFF1E293B), Color(0xFFFBF7EC))
 
 // Text Colors
-val MainText = Color(0xFF1E293B)
-val SecondaryText = Color(0xFF64748B)
+val MainText: Color
+    get() = themed(Color(0xFF1E293B), Color(0xFFF8FAFC), Color(0xFF2C2217))
+val SecondaryText: Color
+    get() = themed(Color(0xFF64748B), Color(0xFFCBD5E1), Color(0xFF6B5B47))
 
 // Borders & Dividers
-val Border = Color(0xFFE2E8F0)
+val Border: Color
+    get() = themed(Color(0xFFE2E8F0), Color(0xFF334155), Color(0xFFE0D3B8))
 
 // Status Colors
 val Success = Color(0xFF16A34A)
 val Warning = Color(0xFFF59E0B)
-val Error = Color(0xFFDC2626)
+val Error: Color
+    get() = themed(Color(0xFFDC2626), Color(0xFFF87171), Color(0xFFDC2626))
 
 // Helpful extras
-val Disabled = Color(0xFFCBD5E1)
-val ProgressTrack = Color(0xFFE2E8F0)
-val CardBackground = Color(0xFFFFFFFF)
-val ChipBackground = Color(0xFFEEF2FF)
+val Disabled: Color
+    get() = themed(Color(0xFFCBD5E1), Color(0xFF475569), Color(0xFFD6C7AE))
+val ProgressTrack: Color
+    get() = themed(Color(0xFFE2E8F0), Color(0xFF334155), Color(0xFFE5D8BF))
+val CardBackground: Color
+    get() = Surface
+val ChipBackground: Color
+    get() = themed(Color(0xFFEEF2FF), Color(0xFF283558), Color(0xFFEBE1CC))
 
 // Camera Permission Screen Colors
-val CameraPermissionBackground = Background
-val CameraPermissionWhite = Surface
-val CameraPermissionPurple = Primary
-val CameraPermissionTitle = MainText
-val CameraPermissionBody = SecondaryText
-val CameraPermissionCardBorder = Border
-val CameraPermissionHalo = Primary.copy(alpha = 0.1f)
-val CameraPermissionFlash = SecondaryText.copy(alpha = 0.5f)
+val CameraPermissionBackground: Color get() = Background
+val CameraPermissionWhite: Color get() = Surface
+val CameraPermissionPurple: Color get() = Primary
+val CameraPermissionTitle: Color get() = MainText
+val CameraPermissionBody: Color get() = SecondaryText
+val CameraPermissionCardBorder: Color get() = Border
+val CameraPermissionHalo: Color get() = Primary.copy(alpha = 0.14f)
+val CameraPermissionFlash: Color get() = SecondaryText.copy(alpha = 0.5f)
 
 // Library Colors
-val LibraryPrimary = Primary
-val LibraryPrimarySoft = ChipBackground
-val LibraryTeal = Accent
-val LibraryBackground = Background
-val LibraryText = MainText
-val LibrarySecondaryText = SecondaryText
-val LibraryMutedText = Color(0xFF94A3B8)
-val LibraryBorder = Border
-val LibraryCover = Color(0xFFEAEFF8)
+val LibraryPrimary: Color get() = Primary
+val LibraryPrimarySoft: Color get() = ChipBackground
+val LibraryTeal: Color get() = Accent
+val LibraryBackground: Color get() = Background
+val LibraryText: Color get() = MainText
+val LibrarySecondaryText: Color get() = SecondaryText
+val LibraryMutedText: Color
+    get() = themed(Color(0xFF94A3B8), Color(0xFF94A3B8), Color(0xFF8C7B65))
+val LibraryBorder: Color get() = Border
+val LibraryCover: Color
+    get() = themed(Color(0xFFEAEFF8), Color(0xFF283558), Color(0xFFE8DEC8))
 
 // OCR Screen Colors
-val OcrBackground = Color(0xFFF8F9FF)
-val OcrSoftPurple = Color(0xFFEEEDFF)
-val OcrSoftBlue = Color(0xFFE8EEFF)
-val OcrSuccessDark = Color(0xFF005B4F)
-val OcrErrorSoft = Color(0xFFFFE0DE)
+val OcrBackground: Color
+    get() = themed(Color(0xFFF8F9FF), Color(0xFF0F172A), Color(0xFFF5EFE0))
+val OcrSoftPurple: Color
+    get() = themed(Color(0xFFEEEDFF), Color(0xFF2E2A5C), Color(0xFFE8DEC8))
+val OcrSoftBlue: Color
+    get() = themed(Color(0xFFE8EEFF), Color(0xFF223052), Color(0xFFEDE3CE))
+val OcrSuccessDark: Color
+    get() = themed(Color(0xFF005B4F), Color(0xFF5EEAD4), Color(0xFF0F5E52))
+val OcrErrorSoft: Color
+    get() = themed(Color(0xFFFFE0DE), Color(0xFF4C1D24), Color(0xFFF5D8D2))
 
 // Select Language Screen Colors
-val SelectLanguageBackground = Color(0xFFF8F8FF)
-val SelectLanguageMutedCardBackground = Color(0xFFF1F0FB)
-val SelectLanguageMutedCardBorder = Color(0xFFE7E5F4)
-val SelectLanguageCheckmark = Color(0xFF00645D)
-val SelectLanguageCardSelected = Color(0xFFF5F6FF)
-val SelectLanguageBadgeBackground = Color(0xFFE3EAFE)
-val SelectLanguageWhite = Color(0xFFFFFFFF)
+val SelectLanguageBackground: Color get() = Background
+val SelectLanguageMutedCardBackground: Color
+    get() = themed(Color(0xFFF1F0FB), Color(0xFF1E293B), Color(0xFFEFE7D4))
+val SelectLanguageMutedCardBorder: Color get() = Border
+val SelectLanguageCheckmark: Color
+    get() = themed(Color(0xFF00645D), Color(0xFF2DD4BF), Color(0xFF0F6B60))
+val SelectLanguageCardSelected: Color
+    get() = themed(Color(0xFFF5F6FF), Color(0xFF263354), Color(0xFFF0E6D0))
+val SelectLanguageBadgeBackground: Color get() = ChipBackground
+val SelectLanguageWhite: Color get() = Surface
 
 // Listening History Screen Colors
-val ListeningHistoryBackground = Color(0xFFF8F8FF)
-val ListeningHistoryPrimary = Color(0xFF392BA8)
-val ListeningHistoryPrimaryDark = Color(0xFF1A0F8C)
-val ListeningHistoryOverview = Color(0xFFF0F2FE)
-val ListeningHistorySurface = Color(0xFFFFFFFF)
-val ListeningHistoryText = Color(0xFF111B30)
-val ListeningHistorySecondaryText = Color(0xFF5D6070)
-val ListeningHistoryBorder = Color(0xFFE8E9F2)
-val ListeningHistoryTeal = Color(0xFF2CC3B2)
-val ListeningHistoryProgressTrack = Color(0xFFE5EBFF)
-val ListeningHistorySoftPurple = Color(0xFFE3E0FF)
-val ListeningHistoryCoverBackground = Color(0xFFE9EEF3)
+val ListeningHistoryBackground: Color get() = Background
+val ListeningHistoryPrimary: Color get() = Primary
+val ListeningHistoryPrimaryDark: Color get() = PrimaryDark
+val ListeningHistoryOverview: Color
+    get() = themed(Color(0xFFF0F2FE), Color(0xFF1B2542), Color(0xFFEEE5D1))
+val ListeningHistorySurface: Color get() = Surface
+val ListeningHistoryText: Color get() = MainText
+val ListeningHistorySecondaryText: Color get() = SecondaryText
+val ListeningHistoryBorder: Color get() = Border
+val ListeningHistoryTeal: Color get() = Accent
+val ListeningHistoryProgressTrack: Color get() = ProgressTrack
+val ListeningHistorySoftPurple: Color get() = ChipBackground
+val ListeningHistoryCoverBackground: Color get() = LibraryCover
 
 // Practice Questions Screen Colors
-val PaperQuestionsBackground = Color(0xFFF8F8FF)
-val PaperQuestionsPrimary = Color(0xFF392BA8)
-val PaperQuestionsSuggestedBackground = Color(0xFFF0F2FF)
-val PaperQuestionsChip = Color(0xFFE6EBFF)
-val PaperQuestionsText = Color(0xFF172235)
-val PaperQuestionsSecondaryText = Color(0xFF77798A)
-val PaperQuestionsBorder = Color(0xFFD7D4E3)
-val PaperQuestionsCardAccent = Color(0xFFC8C3D8)
-val PaperQuestionsHighConfidence = Color(0xFF858596)
-val PaperQuestionsWhite = Color(0xFFFFFFFF)
+val PaperQuestionsBackground: Color get() = Background
+val PaperQuestionsPrimary: Color get() = Primary
+val PaperQuestionsSuggestedBackground: Color
+    get() = themed(Color(0xFFF0F2FF), Color(0xFF253252), Color(0xFFF1E8D5))
+val PaperQuestionsChip: Color get() = ChipBackground
+val PaperQuestionsText: Color get() = MainText
+val PaperQuestionsSecondaryText: Color get() = SecondaryText
+val PaperQuestionsBorder: Color get() = Border
+val PaperQuestionsCardAccent: Color
+    get() = themed(Color(0xFFC8C3D8), Color(0xFF6366F1), Color(0xFFC5B494))
+val PaperQuestionsHighConfidence: Color get() = SecondaryText
+val PaperQuestionsWhite: Color get() = Surface
 
 // Document Reader Screen Colors
-val DocumentReaderBackground = Color(0xFFF8F8FF)
-val DocumentReaderPrimary = Color(0xFF33249A)
-val DocumentReaderText = Color(0xFF172235)
-val DocumentReaderSecondaryText = Color(0xFF555B6D)
-val DocumentReaderWhite = Color(0xFFFFFFFF)
-val DocumentReaderBorder = Color(0xFFE8E7F1)
-val DocumentReaderChip = Color(0xFFE5EBFF)
-val DocumentReaderHint = Color(0xFFF0F2FF)
-val DocumentReaderHighlight = Color(0xFFECEAFF)
-val DocumentReaderProgressTrack = Color(0xFFDCE5F8)
+val DocumentReaderBackground: Color get() = Background
+val DocumentReaderPrimary: Color get() = Primary
+val DocumentReaderText: Color get() = MainText
+val DocumentReaderSecondaryText: Color get() = SecondaryText
+val DocumentReaderWhite: Color get() = Surface
+val DocumentReaderBorder: Color get() = Border
+val DocumentReaderChip: Color get() = ChipBackground
+val DocumentReaderHint: Color
+    get() = themed(Color(0xFFF0F2FF), Color(0xFF253252), Color(0xFFF1E8D5))
+val DocumentReaderHighlight: Color
+    get() = themed(Color(0xFFECEAFF), Color(0xFF2E2A5C), Color(0xFFEBDDC1))
+val DocumentReaderProgressTrack: Color get() = ProgressTrack
 
 // Scan Document Screen Colors
-val ScanPageBackground = Color(0xFFF9F9FF)
-val ScanIndigoDark = Color(0xFF1F108E)
-val ScanIndigoPrimary = Color(0xFF3730A3)
-val ScanSubtitleText = Color(0xFF464553)
-val ScanFlashPillBg = Color(0xFFEBEAF6)
-val ScanFlashPillBorder = Color(0xFFC3C1E3)
+val ScanPageBackground: Color get() = Background
+val ScanIndigoDark: Color get() = PrimaryDark
+val ScanIndigoPrimary: Color
+    get() = themed(Color(0xFF3730A3), Color(0xFF6366F1), Color(0xFF3730A3))
+val ScanSubtitleText: Color get() = SecondaryText
+val ScanFlashPillBg: Color get() = ChipBackground
+val ScanFlashPillBorder: Color get() = Border
 val ScanViewportBg = Color(0xFF1B2335)
 val ScanViewportSurface = Color(0xFF263143)
 val ScanHintPillBg = Color(0xFF3F4555)
@@ -120,41 +166,47 @@ val ScanHintText = Color(0xFFE2E8F0)
 val ScanFrameOutline = Color(0xFFAFACDA)
 val ScanGalleryButtonBg = Color(0xFF4B5462)
 val ScanGalleryButtonBorder = Color(0xFF5C6777)
-val ScanThumbBg = Color(0xFFF0F3FF)
-val ScanThumbBorder = Color(0xFFCBD5E1)
-val ScanDeleteRed = Color(0xFFBA1A1A)
-val ScanAddCardBorder = Color(0xFFC8C4D5)
-val ScanDividerLight = Color(0xFFE8EDF3)
+val ScanThumbBg: Color get() = ChipBackground
+val ScanThumbBorder: Color get() = Border
+val ScanDeleteRed: Color get() = Error
+val ScanAddCardBorder: Color get() = Border
+val ScanDividerLight: Color get() = Border
 
 // Review Scanned Pages Screen Colors
-val ReviewHeaderTitle = Color(0xFF111C2D)
-val ReviewHeaderSubtitle = Color(0xFF334155)
-val ReviewHeaderBorder = Color(0xFFF1F5FF)
-val ReviewToolBorder = Color(0xFFD8D6E2)
-val ReviewPaperBg = Color(0xFFFBF9F4)
-val ReviewPaperBorder = Color(0xFFE4DED0)
-val ReviewPaperDivider = Color(0xFFE2DCD0)
-val ReviewReadyActiveBg = Color(0xFFD1FAE5)
-val ReviewReadyActiveText = Color(0xFF064E3B)
-val ReviewReadyInactiveBg = Color(0xFFF1F5F9)
-val ReviewReadyInactiveText = Color(0xFF1E293B)
-val ReviewAddPageBorder = Color(0xFF8F87C6)
-val ReviewAddPageIconBg = Color(0xFFE7EEFF)
-val ReviewFooterBorder = Color(0xFFE5EDFF)
-val ReviewImportBorder = Color(0xFFD3D0DD)
+val ReviewHeaderTitle: Color get() = MainText
+val ReviewHeaderSubtitle: Color get() = SecondaryText
+val ReviewHeaderBorder: Color get() = Border
+val ReviewToolBorder: Color get() = Border
+val ReviewPaperBg: Color
+    get() = themed(Color(0xFFFBF9F4), Color(0xFF1E293B), Color(0xFFFBF7EC))
+val ReviewPaperBorder: Color get() = Border
+val ReviewPaperDivider: Color get() = Border
+val ReviewReadyActiveBg: Color
+    get() = themed(Color(0xFFD1FAE5), Color(0xFF14532D), Color(0xFFD6ECD9))
+val ReviewReadyActiveText: Color
+    get() = themed(Color(0xFF064E3B), Color(0xFF86EFAC), Color(0xFF064E3B))
+val ReviewReadyInactiveBg: Color get() = Background
+val ReviewReadyInactiveText: Color get() = MainText
+val ReviewAddPageBorder: Color get() = Primary
+val ReviewAddPageIconBg: Color get() = ChipBackground
+val ReviewFooterBorder: Color get() = Border
+val ReviewImportBorder: Color get() = Border
 
 // Settings Screen Colors
-val SettingsBackground = Color(0xFFF9F9FF)
-val SettingsTitleText = Color(0xFF111C2D)
-val SettingsSecondaryText = Color(0xFF464553)
-val SettingsChevronTint = Color(0xFF777584)
-val SettingsCardBorder = Color(0xFFE9E7EE)
-val SettingsRowDivider = Color(0xFFF1F0F4)
-val SettingsAvatarBg = Color(0xFFE2DFFF)
+val SettingsBackground: Color get() = Background
+val SettingsTitleText: Color get() = MainText
+val SettingsSecondaryText: Color get() = SecondaryText
+val SettingsChevronTint: Color get() = SecondaryText
+val SettingsCardBorder: Color get() = Border
+val SettingsRowDivider: Color get() = Border
+val SettingsAvatarBg: Color get() = ChipBackground
 val SettingsProBadgeBg = Color(0xFF71F8E4)
 val SettingsProBadgeText = Color(0xFF00201C)
-val SettingsIconTileBg = Color(0xFFDEE8FF)
-val SettingsDangerTileBg = Color(0xFFFFF0EF)
-val SettingsDangerText = Color(0xFFBA1A1A)
-val SettingsDangerBadgeBg = Color(0xFFFFDAD6)
-val SettingsDangerBadgeText = Color(0xFF93000A)
+val SettingsIconTileBg: Color get() = ChipBackground
+val SettingsDangerTileBg: Color
+    get() = themed(Color(0xFFFFF0EF), Color(0xFF4C1D24), Color(0xFFF5D8D2))
+val SettingsDangerText: Color get() = Error
+val SettingsDangerBadgeBg: Color
+    get() = themed(Color(0xFFFFDAD6), Color(0xFF6B222C), Color(0xFFF2CBC4))
+val SettingsDangerBadgeText: Color
+    get() = themed(Color(0xFF93000A), Color(0xFFFECACA), Color(0xFF8B1A1A))
