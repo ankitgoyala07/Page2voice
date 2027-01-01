@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -174,6 +175,7 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
+                    .testTag("email")
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -195,6 +197,7 @@ fun LoginScreen(
                     fontWeight = FontWeight.SemiBold,
                     color = Primary,
                     modifier = Modifier
+                        .testTag("forgotPassword")
                         .clickable { onForgotClick() }
                         .padding(4.dp)
                 )
@@ -234,6 +237,7 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
+                    .testTag("password")
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -248,6 +252,7 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
+                    .testTag("login")
             ) {
                 Text(
                     text = "Login",
@@ -263,6 +268,7 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 32.dp)
+                    .testTag("signUp")
                     .clickable { onSignUpClick() },
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
