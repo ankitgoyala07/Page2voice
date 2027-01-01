@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -224,6 +225,7 @@ fun SignUpScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(Dimens.textFieldHeight)
+                    .testTag("signup_full_name")
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -263,6 +265,7 @@ fun SignUpScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(Dimens.textFieldHeight)
+                    .testTag("signup_email")
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -310,6 +313,7 @@ fun SignUpScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(Dimens.textFieldHeight)
+                    .testTag("signup_password")
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -357,6 +361,7 @@ fun SignUpScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(Dimens.textFieldHeight)
+                    .testTag("signup_confirm_password")
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -369,7 +374,8 @@ fun SignUpScreen(
                 Checkbox(
                     checked = agreedToTerms,
                     onCheckedChange = { agreedToTerms = it },
-                    colors = CheckboxDefaults.colors(checkedColor = Primary)
+                    colors = CheckboxDefaults.colors(checkedColor = Primary),
+                    modifier = Modifier.testTag("signup_terms")
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 val context = LocalContext.current
@@ -421,6 +427,7 @@ fun SignUpScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(Dimens.buttonHeight)
+                    .testTag("signup_button")
             ) {
                 Text(
                     text = "Create Account",
@@ -436,7 +443,8 @@ fun SignUpScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 24.dp)
-                    .clickable { onLoginClick() },
+                    .clickable { onLoginClick() }
+                    .testTag("signup_login"),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
