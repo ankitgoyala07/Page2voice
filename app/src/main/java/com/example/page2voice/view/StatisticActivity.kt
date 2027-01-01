@@ -219,7 +219,7 @@ fun ListeningStatisticsScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "1h 15m",
+                            text = formatListeningDuration(dailyAverageSeconds),
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
                             color = MainText
@@ -247,7 +247,7 @@ fun ListeningStatisticsScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "24h 35m",
+                            text = formatListeningDuration(totalListeningSeconds),
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
                             color = MainText
