@@ -66,6 +66,19 @@ fun ListeningStatisticsScreen(
     onBackClick: () -> Unit = {}
 ) {
     var bottomNavIndex by remember { mutableStateOf(2) } // Stats is selected by default (index 2)
+    val totalListeningSeconds = sessions.sumOf { it.durationSeconds }
+    val activeDays = remember(sessions) {
+        val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        sessions.map { formatter.format(Date(it.startedAt)) }.distinct().size
+    }
+    val dailyAverageSeconds = if (activeDays == 0) 0L else totalListeningSeconds / activeDays
+    val documentTotals = remember(sessions) {
+        sessions.groupBy { it.documentTitle.ifBlank { "Untitled document" } }
+            .map { (title, documentSessions) ->
+                DocumentListeningTotal(title, documentSessions.sumOf { it.durationSeconds })
+            }
+            .sortedByDescending { it.durationSeconds }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -463,23 +476,51 @@ fun ListeningStatisticsScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
-                            text = "14 Days",
+                            text = "$activeDays Days",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = MainText
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Daily Streak",
+                            text = "Active Listening Days",
                             fontSize = 12.sp,
                             color = SecondaryText
                         )
                     }
                 }
+                }
             }
         }
     }
 }
+
+private data class DocumentListeningTotal(
+    val title: String,
+    val durationSeconds: Long
+)
+
+@Composable
+private fun StatisticsMessage(message: String, showProgress: Boolean = false) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (showProgress) {
+            CircularProgressIndicator(color = Primary)
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+        Text(message, color = SecondaryText, fontSize = 14.sp)
+    }
+}
+
+private fun formatListeningDuration(seconds: Long): String {
+    val minutes = seconds / 60L
+    return if (minutes >= 60L) "${minutes / 60}h ${minutes % 60}m" else "${minutes}m"
+}
+
+private fun listeningShare(documentSeconds: Long, totalSeconds: Long): Int =
+    if (totalSeconds <= 0L) 0 else ((documentSeconds * 100L) / totalSeconds).toInt()
 
 @Preview(showBackground = true)
 @Composable
