@@ -26,15 +26,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModelProvider
+import com.example.page2voice.model.ListeningSession
 import com.example.page2voice.ui.theme.*
+import com.example.page2voice.viewmodel.ListeningSessionViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class StatisticActivity : ComponentActivity() {
+    private val listeningSessionViewModel by lazy {
+        ViewModelProvider(this)[ListeningSessionViewModel::class.java]
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        listeningSessionViewModel.loadListeningHistory()
         setContent {
             Page2VoiceTheme {
                 ListeningStatisticsScreen(
+                    sessions = listeningSessionViewModel.historyItems,
+                    isSignedIn = listeningSessionViewModel.isHistorySignedIn,
+                    isLoading = listeningSessionViewModel.isHistoryLoading,
+                    errorMessage = listeningSessionViewModel.historyError,
                     onBackClick = { finish() }
                 )
             }
@@ -44,6 +59,10 @@ class StatisticActivity : ComponentActivity() {
 
 @Composable
 fun ListeningStatisticsScreen(
+    sessions: List<ListeningSession> = emptyList(),
+    isSignedIn: Boolean = true,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
     onBackClick: () -> Unit = {}
 ) {
     var bottomNavIndex by remember { mutableStateOf(2) } // Stats is selected by default (index 2)
