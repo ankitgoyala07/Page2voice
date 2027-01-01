@@ -25,19 +25,56 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.ui.theme.*
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.page2voice.model.ListeningSession
+import com.example.page2voice.viewmodel.ListeningSessionViewModel
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+@Composable
+fun ListeningHistoryRoute(modifier: Modifier = Modifier) {
+    val viewModel: ListeningSessionViewModel = viewModel()
+    LaunchedEffect(viewModel) {
+        viewModel.loadListeningHistory()
+    }
+
+    ListeningHistoryScreen(
+        modifier = modifier,
+        sessions = viewModel.historyItems,
+        isSignedIn = viewModel.isHistorySignedIn,
+        isLoading = viewModel.isHistoryLoading,
+        errorMessage = viewModel.historyError
+    )
+}
 
 @Composable
 fun ListeningHistoryScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sessions: List<ListeningSession> = emptyList(),
+    isSignedIn: Boolean = true,
+    isLoading: Boolean = false,
+    errorMessage: String? = null
 ) {
-    var selectedPeriod by remember { mutableStateOf("All-Time")
+    var selectedPeriod by remember { mutableStateOf("All-Time") }
+    var periodOpen by remember { mutableStateOf(false) }
+    val historyItems = remember(sessions, selectedPeriod) {
+        val now = System.currentTimeMillis()
+        val cutoff = when (selectedPeriod) {
+            "This Week" -> now - 7L * 24L * 60L * 60L * 1000L
+            "This Month" -> Calendar.getInstance().apply {
+                timeInMillis = now
+                set(Calendar.DAY_OF_MONTH, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            else -> Long.MIN_VALUE
+        }
+        sessions.filter { it.startedAt >= cutoff }.sortedByDescending { it.startedAt }
     }
-
-    var periodOpen by remember { mutableStateOf(false)
-    }
-
-    // Empty until real listening data is connected.
-    val historyItems = emptyList<String>()
 
     Column(
         modifier = modifier
@@ -47,7 +84,7 @@ fun ListeningHistoryScreen(
     ) {
 
         // Listening Overview
-        ListeningOverviewCard(selectedPeriod = selectedPeriod,
+        ListeningOverviewCard(sessions = historyItems, selectedPeriod = selectedPeriod,
             periodOpen = periodOpen,
             onPeriodClick = {
                 periodOpen = true
@@ -65,7 +102,7 @@ fun ListeningHistoryScreen(
             shape = RoundedCornerShape(9.dp)
         ) {
             Text(
-                text = "All History (${historyItems.size})",
+                text = "$selectedPeriod (${historyItems.size})",
                 modifier = Modifier.padding(
                     horizontal = 16.dp,
                     vertical = 9.dp
@@ -83,14 +120,23 @@ fun ListeningHistoryScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            if (historyItems.isEmpty()) {
+            if (isLoading) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 36.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = ListeningHistoryPrimary)
+                    }
+                }
+            } else if (!isSignedIn) {
+                item { ListeningHistoryMessage("Sign in to view your listening history.") }
+            } else if (errorMessage != null && historyItems.isEmpty()) {
+                item { ListeningHistoryMessage(errorMessage) }
+            } else if (historyItems.isEmpty()) {
                 item {
                     EmptyListeningHistory()
                 }
             } else {
-                items(historyItems) { item ->
-                    // Real document history cards will be
-                    // connected here when backend data is available.
+                items(historyItems, key = { it.id }) { item ->
+                    ListeningHistorySessionCard(item)
                 }
             }
         }
@@ -99,11 +145,21 @@ fun ListeningHistoryScreen(
 
 @Composable
 private fun ListeningOverviewCard(
+    sessions: List<ListeningSession>,
     selectedPeriod: String,
     periodOpen: Boolean,
     onPeriodClick: () -> Unit,
     onPeriodSelect: (String) -> Unit
 ) {
+    val totalMinutes = sessions.sumOf { it.durationSeconds } / 60L
+    val timeSpent = if (totalMinutes >= 60L) {
+        "${totalMinutes / 60}h ${totalMinutes % 60}m"
+    } else {
+        "${totalMinutes}m"
+    }
+    val recent = sessions.firstOrNull()
+    val lastSession = recent?.startedAt?.let(::formatSessionDate) ?: "—"
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -191,14 +247,14 @@ private fun ListeningOverviewCard(
             MetricTile(
                 icon = Icons.Default.Headphones,
                 label = "Sessions",
-                value = "0 Sessions",
+                value = "${sessions.size} Sessions",
                 modifier = Modifier.weight(1f)
             )
 
             MetricTile(
                 icon = Icons.Default.Schedule,
                 label = "Time Spent",
-                value = "0m",
+                value = timeSpent,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -211,7 +267,7 @@ private fun ListeningOverviewCard(
             MetricTile(
                 icon = Icons.Default.History,
                 label = "Recently Played",
-                value = "—",
+                value = recent?.documentTitle ?: "—",
                 modifier = Modifier.weight(1f),
                 emphasis = true
             )
@@ -219,7 +275,7 @@ private fun ListeningOverviewCard(
             MetricTile(
                 icon = Icons.Default.CalendarMonth,
                 label = "Last Session",
-                value = "—",
+                value = lastSession,
                 modifier = Modifier.weight(1f),
                 emphasis = true
             )
@@ -313,6 +369,47 @@ private fun EmptyListeningHistory() {
             textAlign = TextAlign.Center
         )
     }
+}
+
+@Composable
+private fun ListeningHistoryMessage(message: String) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(message, color = ListeningHistorySecondaryText, fontSize = 14.sp, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun ListeningHistorySessionCard(session: ListeningSession) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = ListeningHistorySurface,
+        tonalElevation = 1.dp
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.Headphones, contentDescription = null, tint = ListeningHistoryPrimary)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(session.documentTitle, color = ListeningHistoryText, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(formatSessionDate(session.startedAt), color = ListeningHistorySecondaryText, fontSize = 12.sp)
+            }
+            Text(formatSessionDuration(session.durationSeconds), color = ListeningHistoryPrimaryDark, fontSize = 12.sp)
+        }
+    }
+}
+
+private fun formatSessionDate(timestamp: Long): String =
+    SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(Date(timestamp))
+
+private fun formatSessionDuration(seconds: Long): String {
+    val minutes = seconds / 60L
+    return if (minutes >= 60L) "${minutes / 60}h ${minutes % 60}m" else "${minutes}m"
 }
 @Preview(showBackground = true)
 @Composable

@@ -85,9 +85,14 @@ import com.example.page2voice.ui.theme.DocumentReaderWhite
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.viewmodel.ReaderViewModel
 import com.example.page2voice.viewmodel.ReaderViewModelFactory
+import com.example.page2voice.viewmodel.ListeningSessionViewModel
 import kotlin.math.roundToInt
 
 class DocumentReaderActivity : ComponentActivity() {
+    private val listeningSessionViewModel by lazy {
+        ViewModelProvider(this)[ListeningSessionViewModel::class.java]
+    }
+
     companion object {
         const val EXTRA_DOCUMENT_ID = "document_id"
         const val EXTRA_DOCUMENT_TITLE = "document_title"
@@ -116,14 +121,38 @@ class DocumentReaderActivity : ComponentActivity() {
 
         setContent {
             Page2VoiceTheme {
-                DocumentReaderScreen(viewModel, title, onBack = { finish() })
+                DocumentReaderScreen(
+                    viewModel = viewModel,
+                    title = title,
+                    onBack = {
+                        listeningSessionViewModel.stopListening()
+                        finish()
+                    },
+                    onPlaybackChanged = { isPlaying, documentTitle ->
+                        if (isPlaying) {
+                            listeningSessionViewModel.startOrResumeListening(documentTitle)
+                        } else {
+                            listeningSessionViewModel.pauseListening()
+                        }
+                    }
+                )
             }
         }
+    }
+
+    override fun onDestroy() {
+        listeningSessionViewModel.stopListening()
+        super.onDestroy()
     }
 }
 
 @Composable
-fun DocumentReaderScreen(viewModel: ReaderViewModel, title: String, onBack: () -> Unit) {
+fun DocumentReaderScreen(
+    viewModel: ReaderViewModel,
+    title: String,
+    onBack: () -> Unit,
+    onPlaybackChanged: (Boolean, String) -> Unit = { _, _ -> }
+) {
     val loading by viewModel.loading.observeAsState(false)
     val error by viewModel.error.observeAsState()
     val pages by viewModel.pages.observeAsState(emptyList())
@@ -132,6 +161,10 @@ fun DocumentReaderScreen(viewModel: ReaderViewModel, title: String, onBack: () -
     val timer by viewModel.timer.observeAsState("30m")
     val sentences = remember(pages, progress.pageIndex) { viewModel.sentences }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(isPlaying) {
+        onPlaybackChanged(isPlaying, title)
+    }
 
     LaunchedEffect(error) {
         error?.let {

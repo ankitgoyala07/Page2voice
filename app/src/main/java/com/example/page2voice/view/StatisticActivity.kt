@@ -26,15 +26,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModelProvider
+import com.example.page2voice.model.ListeningSession
 import com.example.page2voice.ui.theme.*
+import com.example.page2voice.viewmodel.ListeningSessionViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class StatisticActivity : ComponentActivity() {
+    private val listeningSessionViewModel by lazy {
+        ViewModelProvider(this)[ListeningSessionViewModel::class.java]
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        listeningSessionViewModel.loadListeningHistory()
         setContent {
             Page2VoiceTheme {
                 ListeningStatisticsScreen(
+                    sessions = listeningSessionViewModel.historyItems,
+                    isSignedIn = listeningSessionViewModel.isHistorySignedIn,
+                    isLoading = listeningSessionViewModel.isHistoryLoading,
+                    errorMessage = listeningSessionViewModel.historyError,
                     onBackClick = { finish() }
                 )
             }
@@ -44,9 +59,26 @@ class StatisticActivity : ComponentActivity() {
 
 @Composable
 fun ListeningStatisticsScreen(
+    sessions: List<ListeningSession> = emptyList(),
+    isSignedIn: Boolean = true,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
     onBackClick: () -> Unit = {}
 ) {
     var bottomNavIndex by remember { mutableStateOf(2) } // Stats is selected by default (index 2)
+    val totalListeningSeconds = sessions.sumOf { it.durationSeconds }
+    val activeDays = remember(sessions) {
+        val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        sessions.map { formatter.format(Date(it.startedAt)) }.distinct().size
+    }
+    val dailyAverageSeconds = if (activeDays == 0) 0L else totalListeningSeconds / activeDays
+    val documentTotals = remember(sessions) {
+        sessions.groupBy { it.documentTitle.ifBlank { "Untitled document" } }
+            .map { (title, documentSessions) ->
+                DocumentListeningTotal(title, documentSessions.sumOf { it.durationSeconds })
+            }
+            .sortedByDescending { it.durationSeconds }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -156,6 +188,15 @@ fun ListeningStatisticsScreen(
                     .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                if (isLoading) {
+                    StatisticsMessage("Loading listening statistics…", showProgress = true)
+                } else if (!isSignedIn) {
+                    StatisticsMessage("Sign in to view your listening statistics.")
+                } else if (errorMessage != null) {
+                    StatisticsMessage(errorMessage)
+                } else if (sessions.isEmpty()) {
+                    StatisticsMessage("Your listening statistics will appear here after you listen to a document.")
+                } else {
                 Spacer(modifier = Modifier.height(4.dp))
 
                 // Card 1: Daily Average
@@ -178,7 +219,7 @@ fun ListeningStatisticsScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "1h 15m",
+                            text = formatListeningDuration(dailyAverageSeconds),
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
                             color = MainText
@@ -206,7 +247,7 @@ fun ListeningStatisticsScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "24h 35m",
+                            text = formatListeningDuration(totalListeningSeconds),
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
                             color = MainText
@@ -216,14 +257,14 @@ fun ListeningStatisticsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Default.ArrowUpward,
-                                contentDescription = "Increase",
+                                imageVector = Icons.Default.CalendarMonth,
+                                contentDescription = "Active listening days",
                                 tint = Success,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "this week",
+                                text = "across ${activeDays} active days",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = Success
@@ -241,7 +282,7 @@ fun ListeningStatisticsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Document Progress",
+                        text = "Most Listened Documents",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = MainText
@@ -295,13 +336,13 @@ fun ListeningStatisticsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Recently Listened",
+                                    text = "Most listened",
                                     fontSize = 12.sp,
                                     color = SecondaryText,
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
-                                    text = "65%",
+                                    text = "${listeningShare(documentTotals.getOrNull(0)?.durationSeconds ?: 0L, totalListeningSeconds)}%",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MainText
@@ -309,14 +350,14 @@ fun ListeningStatisticsScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Atomic Habits",
+                                text = documentTotals.getOrNull(0)?.title ?: "—",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MainText
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "James Clear • 6h 15m listened",
+                                text = "${formatListeningDuration(documentTotals.getOrNull(0)?.durationSeconds ?: 0L)} listened",
                                 fontSize = 12.sp,
                                 color = SecondaryText
                             )
@@ -380,7 +421,7 @@ fun ListeningStatisticsScreen(
                                             modifier = Modifier.size(12.dp)
                                         )
                                         Text(
-                                            text = "Completed",
+                                            text = "Also listened",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Success
@@ -389,7 +430,7 @@ fun ListeningStatisticsScreen(
                                 }
 
                                 Text(
-                                    text = "100%",
+                                    text = "${listeningShare(documentTotals.getOrNull(1)?.durationSeconds ?: 0L, totalListeningSeconds)}%",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Success
@@ -397,14 +438,14 @@ fun ListeningStatisticsScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "The Psychology of M...",
+                                text = documentTotals.getOrNull(1)?.title ?: "—",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MainText
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Morgan Housel • 7h 40m listened",
+                                text = "${formatListeningDuration(documentTotals.getOrNull(1)?.durationSeconds ?: 0L)} listened",
                                 fontSize = 12.sp,
                                 color = SecondaryText
                             )
@@ -444,23 +485,51 @@ fun ListeningStatisticsScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
-                            text = "14 Days",
+                            text = "$activeDays Days",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = MainText
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Daily Streak",
+                            text = "Active Listening Days",
                             fontSize = 12.sp,
                             color = SecondaryText
                         )
                     }
                 }
+                }
             }
         }
     }
 }
+
+private data class DocumentListeningTotal(
+    val title: String,
+    val durationSeconds: Long
+)
+
+@Composable
+private fun StatisticsMessage(message: String, showProgress: Boolean = false) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (showProgress) {
+            CircularProgressIndicator(color = Primary)
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+        Text(message, color = SecondaryText, fontSize = 14.sp)
+    }
+}
+
+private fun formatListeningDuration(seconds: Long): String {
+    val minutes = seconds / 60L
+    return if (minutes >= 60L) "${minutes / 60}h ${minutes % 60}m" else "${minutes}m"
+}
+
+private fun listeningShare(documentSeconds: Long, totalSeconds: Long): Int =
+    if (totalSeconds <= 0L) 0 else ((documentSeconds * 100L) / totalSeconds).toInt()
 
 @Preview(showBackground = true)
 @Composable

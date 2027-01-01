@@ -216,7 +216,7 @@ fun HomepageBody(initialTab: Int = 0) {
                         )
                     }
                 )
-                2 -> ListeningHistoryScreen()
+                2 -> ListeningHistoryRoute()
                 3 -> ProfileScreen(
                     onEditProfileClick = {
                         activity?.startActivity(Intent(activity, EditProfile::class.java))
