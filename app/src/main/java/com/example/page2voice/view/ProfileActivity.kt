@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,20 +22,28 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.example.page2voice.R
+import com.example.page2voice.model.UserModel
 import com.example.page2voice.ui.theme.*
+import com.example.page2voice.viewmodel.ProfileViewModel
 
 class ProfileActivity : ComponentActivity() {
+    private val viewModel: ProfileViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        viewModel.loadProfile(this)
         setContent {
             Page2VoiceTheme {
                 ProfileScreen(
+                    profile = viewModel.profile,
                     onEditProfileClick = {
                         val intent = Intent(this@ProfileActivity, EditProfile::class.java)
                         startActivity(intent)
@@ -46,6 +55,10 @@ class ProfileActivity : ComponentActivity() {
                     onSettingsClick = {
                         val intent = Intent(this@ProfileActivity, SettingsActivity::class.java)
                         startActivity(intent)
+                    },
+                    onNotesClick = {
+                        val intent = Intent(this@ProfileActivity, NotesActivity::class.java)
+                        startActivity(intent)
                     }
                 )
             }
@@ -55,9 +68,11 @@ class ProfileActivity : ComponentActivity() {
 
 @Composable
 fun ProfileScreen(
+    profile: UserModel = UserModel(),
     onEditProfileClick: () -> Unit = {},
     onViewStatsClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
+    onNotesClick: () -> Unit = {}
 ) {
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -113,20 +128,7 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             // Avatar initials MM
-                            Box(
-                                modifier = Modifier
-                                    .size(64.dp)
-                                    .clip(CircleShape)
-                                    .background(Primary.copy(alpha = 0.15f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "MM",
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Primary
-                                )
-                            }
+                            ProfileAvatar(profile.profilePictureUrl, profile.fullName, Modifier.size(64.dp))
 
                             Spacer(modifier = Modifier.width(16.dp))
 
@@ -138,7 +140,7 @@ fun ProfileScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Text(
-                                        text = "Manish Maharjan",
+                                        text = profile.fullName.ifBlank { "User" },
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MainText
@@ -163,7 +165,7 @@ fun ProfileScreen(
                                 }
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "manish@example.com",
+                                    text = profile.email,
                                     fontSize = 14.sp,
                                     color = SecondaryText
                                 )
@@ -310,6 +312,62 @@ fun ProfileScreen(
                     }
                 }
 
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Surface),
+                    border = BorderStroke(1.dp, Border),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onNotesClick() }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Primary.copy(alpha = 0.1f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.EditNote,
+                                contentDescription = null,
+                                tint = Primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 12.dp)
+                        ) {
+                            Text(
+                                text = "Notes & Highlights",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MainText
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "View your notes and highlights",
+                                fontSize = 13.sp,
+                                color = SecondaryText
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Arrow",
+                            tint = SecondaryText,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+
                 // Section: Preferences
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -386,6 +444,30 @@ fun ProfileScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
             }
+        }
+    }
+}
+
+@Composable
+fun ProfileAvatar(image: Any?, name: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.clip(CircleShape).background(Primary.copy(alpha = 0.15f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = name.split(" ").filter { it.isNotBlank() }.take(2)
+                .joinToString("") { it.take(1).uppercase() }.ifEmpty { "U" },
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = Primary
+        )
+        if (image != null && image != "") {
+            AsyncImage(
+                model = image,
+                contentDescription = "Profile photo",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 }

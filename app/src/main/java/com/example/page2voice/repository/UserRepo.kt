@@ -46,6 +46,8 @@ interface UserRepo {
         callback: (Boolean, String) -> Unit
     )
 
+    fun updateProfilePicture(id: String, imageUrl: String, callback: (Boolean, String) -> Unit)
+
     fun deleteUser(
         id: String,
         callback: (Boolean, String) -> Unit

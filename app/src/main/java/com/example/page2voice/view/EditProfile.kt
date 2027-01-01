@@ -5,7 +5,9 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -31,18 +33,39 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.page2voice.ui.theme.*
+import com.example.page2voice.viewmodel.ProfileViewModel
+import com.example.page2voice.viewmodel.ProfileImageViewModel
+import com.example.page2voice.utils.ProfileImageUtils
 
 class EditProfile : ComponentActivity() {
+    private val viewModel: ProfileViewModel by viewModels()
+    private val imageViewModel: ProfileImageViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        viewModel.loadProfile(this)
+        val imagePicker = ProfileImageUtils(this) { uri -> imageViewModel.uploadImage(applicationContext, uri) }
         setContent {
             Page2VoiceTheme {
+                val uploadMessage = imageViewModel.message
+                LaunchedEffect(uploadMessage) {
+                    if (uploadMessage != null) {
+                        Toast.makeText(applicationContext, uploadMessage, Toast.LENGTH_LONG).show()
+                        imageViewModel.clearMessage()
+                    }
+                }
                 EditProfileScreen(
+                    initialName = viewModel.profile.fullName,
+                    image = imageViewModel.selectedImage ?: viewModel.profile.profilePictureUrl,
+                    uploadingPhoto = imageViewModel.uploading,
+                    onChangePhoto = { imagePicker.launchImagePicker() },
                     onBackClick = { finish() },
-                    onSaveChanges = { _, _, _, _ ->
-                        Toast.makeText(this, "Profile updated successfully", Toast.LENGTH_SHORT).show()
-                        finish()
+                    onSaveChanges = { name, _, _, _ ->
+                        viewModel.updateName(this, name) { success, message ->
+                            Toast.makeText(this, if (success) "Profile name updated" else message, Toast.LENGTH_SHORT).show()
+                            if (success) finish()
+                        }
                     }
                 )
             }
@@ -52,10 +75,14 @@ class EditProfile : ComponentActivity() {
 
 @Composable
 fun EditProfileScreen(
+    initialName: String = "",
+    image: Any? = null,
+    uploadingPhoto: Boolean = false,
+    onChangePhoto: () -> Unit = {},
     onBackClick: () -> Unit = {},
     onSaveChanges: (String, String, String, String) -> Unit = { _, _, _, _ -> }
 ) {
-    var fullName by remember { mutableStateOf("Manish Maharjan") }
+    var fullName by remember(initialName) { mutableStateOf(initialName) }
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
@@ -118,20 +145,7 @@ fun EditProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(88.dp)
-                            .clip(CircleShape)
-                            .background(Primary.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "MM",
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Primary
-                        )
-                    }
+                    ProfileAvatar(image, fullName, Modifier.size(88.dp).clickable(enabled = !uploadingPhoto, onClick = onChangePhoto))
 
                     Box(
                         modifier = Modifier
@@ -139,7 +153,8 @@ fun EditProfileScreen(
                             .offset(x = 24.dp, y = 4.dp)
                             .size(32.dp)
                             .clip(CircleShape)
-                            .background(Primary),
+                            .background(Primary)
+                            .clickable(enabled = !uploadingPhoto, onClick = onChangePhoto),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -149,6 +164,10 @@ fun EditProfileScreen(
                             modifier = Modifier.size(16.dp)
                         )
                     }
+                }
+
+                if (uploadingPhoto) {
+                    Text("Uploading profile photo…", color = SecondaryText, fontSize = 14.sp)
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -337,6 +356,7 @@ fun EditProfileScreen(
                 // Save Changes Button
                 Button(
                     onClick = { onSaveChanges(fullName, currentPassword, newPassword, confirmPassword) },
+                    enabled = !uploadingPhoto,
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Primary,

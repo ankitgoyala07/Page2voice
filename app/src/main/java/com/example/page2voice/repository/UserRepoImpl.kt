@@ -151,6 +151,13 @@ class UserRepoImpl : UserRepo {
             }
     }
 
+    override fun updateProfilePicture(id: String, imageUrl: String, callback: (Boolean, String) -> Unit) {
+        ref.child(id).child("profilePictureUrl").setValue(imageUrl).addOnCompleteListener {
+            if (it.isSuccessful) callback(true, "Profile photo updated")
+            else callback(false, it.exception?.localizedMessage ?: "Could not save profile photo")
+        }
+    }
+
     override fun deleteUser(
         id: String,
         callback: (Boolean, String) -> Unit

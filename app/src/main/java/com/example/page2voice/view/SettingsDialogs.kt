@@ -156,36 +156,6 @@ internal fun VoicePickerDialog(
 }
 
 @Composable
-internal fun EditProfileDialog(
-    initialName: String,
-    initialEmail: String,
-    onDismiss: () -> Unit,
-    onSave: (String, String) -> Unit
-) {
-    var name by remember { mutableStateOf(initialName) }
-    var email by remember { mutableStateOf(initialEmail) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Edit Profile", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onSave(name, email) },
-                enabled = name.isNotBlank() && email.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = ScanIndigoPrimary)
-            ) { Text("Save") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
-    )
-}
-
-@Composable
 internal fun DeleteAccountConfirmDialog(
     onDismiss: () -> Unit,
     onConfirmDelete: (password: String, reason: String, onResult: (Boolean, String?) -> Unit) -> Unit

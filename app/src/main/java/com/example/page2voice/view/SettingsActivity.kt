@@ -49,7 +49,6 @@ class SettingsActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         viewModel = SettingsViewModel(SettingsRepoImpl(this))
-        viewModel.syncProfile()
         viewModel.syncSettings()
         voicePreview = VoicePreviewManager(this)
 
@@ -57,13 +56,8 @@ class SettingsActivity : ComponentActivity() {
             Page2VoiceTheme {
                 SettingsScreen(
                     settings = viewModel.settings,
-                    initials = viewModel.getInitials(),
+
                     onBack = { finish() },
-                    onUpdateProfile = { name, email ->
-                        viewModel.updateProfile(name, email) { _, msg ->
-                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-                        }
-                    },
                     onUpdateLanguage = {
                         viewModel.updateLanguage(it) { success, msg ->
                             if (!success) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
@@ -131,15 +125,13 @@ class SettingsActivity : ComponentActivity() {
 }
 
 private enum class SettingsDialogType {
-    None, EditProfile, Language, Theme, FontSize, Voice, Logout, DeleteAccount, About
+    None, Language, Theme, FontSize, Voice, Logout, DeleteAccount, About
 }
 
 @Composable
 fun SettingsScreen(
     settings: SettingsModel = SettingsModel(),
-    initials: String = "MM",
     onBack: () -> Unit = {},
-    onUpdateProfile: (String, String) -> Unit = { _, _ -> },
     onUpdateLanguage: (String) -> Unit = {},
     onUpdateTheme: (String) -> Unit = {},
     onUpdateFontSize: (String) -> Unit = {},
@@ -223,36 +215,6 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(22.dp)
             ) {
-                // Profile Card
-                if (match("${settings.fullName} ${settings.email} profile")) {
-                    Surface(
-                        onClick = { dialog = SettingsDialogType.EditProfile },
-                        shape = RoundedCornerShape(16.dp),
-                        color = cardColor,
-                        border = BorderStroke(0.8.dp, borderColor),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier.size(56.dp).clip(CircleShape).background(SettingsAvatarBg),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(initials, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ScanIndigoDark)
-                            }
-                            Spacer(Modifier.width(14.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(settings.fullName, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
-                                    if (settings.isPro) {
-                                        Text("PRO", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = SettingsProBadgeText, modifier = Modifier.clip(CircleShape).background(SettingsProBadgeBg).padding(horizontal = 7.dp, vertical = 2.dp))
-                                    }
-                                }
-                                Text(settings.email, fontSize = 12.sp, color = subColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = subColor)
-                        }
-                    }
-                }
 
                 // App Preferences
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -310,10 +272,6 @@ fun SettingsScreen(
     }
 
     when (dialog) {
-        SettingsDialogType.EditProfile -> EditProfileDialog(settings.fullName, settings.email, { dialog = SettingsDialogType.None }) { name, email ->
-            onUpdateProfile(name, email)
-            dialog = SettingsDialogType.None
-        }
         SettingsDialogType.Language -> SingleChoiceSettingsDialog("App Language", SettingsRepoImpl.languageOptions, settings.appLanguage, { dialog = SettingsDialogType.None }) {
             onUpdateLanguage(it); dialog = SettingsDialogType.None
         }
@@ -386,6 +344,6 @@ private fun SettingRow(
 @Composable
 private fun SettingsScreenPreview() {
     Page2VoiceTheme(dynamicColor = false) {
-        SettingsScreen(settings = SettingsModel(), initials = "MM")
+SettingsScreen(settings = SettingsModel())
     }
 }
