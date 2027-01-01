@@ -336,13 +336,13 @@ fun ListeningStatisticsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Recently Listened",
+                                    text = "Most listened",
                                     fontSize = 12.sp,
                                     color = SecondaryText,
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
-                                    text = "65%",
+                                    text = "${listeningShare(documentTotals.getOrNull(0)?.durationSeconds ?: 0L, totalListeningSeconds)}%",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MainText
@@ -350,14 +350,14 @@ fun ListeningStatisticsScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Atomic Habits",
+                                text = documentTotals.getOrNull(0)?.title ?: "—",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MainText
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "James Clear • 6h 15m listened",
+                                text = "${formatListeningDuration(documentTotals.getOrNull(0)?.durationSeconds ?: 0L)} listened",
                                 fontSize = 12.sp,
                                 color = SecondaryText
                             )
@@ -421,7 +421,7 @@ fun ListeningStatisticsScreen(
                                             modifier = Modifier.size(12.dp)
                                         )
                                         Text(
-                                            text = "Completed",
+                                            text = "Also listened",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Success
@@ -430,7 +430,7 @@ fun ListeningStatisticsScreen(
                                 }
 
                                 Text(
-                                    text = "100%",
+                                    text = "${listeningShare(documentTotals.getOrNull(1)?.durationSeconds ?: 0L, totalListeningSeconds)}%",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Success
@@ -438,14 +438,14 @@ fun ListeningStatisticsScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "The Psychology of M...",
+                                text = documentTotals.getOrNull(1)?.title ?: "—",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MainText
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Morgan Housel • 7h 40m listened",
+                                text = "${formatListeningDuration(documentTotals.getOrNull(1)?.durationSeconds ?: 0L)} listened",
                                 fontSize = 12.sp,
                                 color = SecondaryText
                             )
