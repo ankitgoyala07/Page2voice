@@ -1,62 +1,76 @@
 package com.example.page2voice
 
-import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
-import com.example.page2voice.view.SignUpScreen
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.intent.Intents
+import androidx.test.espresso.intent.matcher.IntentMatchers.hasComponent
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.page2voice.view.LoginActivity
+import com.example.page2voice.view.SignUpActivity
+import org.junit.After
+import org.junit.Before
+import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
+@RunWith(AndroidJUnit4::class)
 class SignUpInstrumentedTest {
 
     @get:Rule
-    val rule = createComposeRule()
+    val composeRule = createAndroidComposeRule<SignUpActivity>()
 
-    private fun type(tag: String, value: String) =
-        rule.onNodeWithTag(tag).performScrollTo().performTextInput(value)
+    @Before
+    fun setup() {
+        Intents.init()
+    }
 
-    private fun tap(tag: String) =
-        rule.onNodeWithTag(tag).performScrollTo().performClick()
-
-    @Test
-    fun button_isEnabledOnlyAfterAgreeingToTerms() {
-        rule.setContent { SignUpScreen() }
-
-        rule.onNodeWithTag("signup_button").assertIsNotEnabled()
-        tap("signup_terms")
-        rule.onNodeWithTag("signup_button").assertIsEnabled()
+    @After
+    fun tearDown() {
+        Intents.release()
     }
 
     @Test
-    fun createAccount_passesEnteredValues() {
-        var result: List<String>? = null
-        rule.setContent {
-            SignUpScreen(onSignUpClick = { n, e, p, c -> result = listOf(n, e, p, c) })
-        }
+    fun login_navigatesToLogin() {
+        composeRule.onNodeWithTag("signup_login").performScrollTo().performClick()
 
-        type("signup_full_name", "Test User")
-        type("signup_email", "test@example.com")
-        type("signup_password", "Password@123")
-        type("signup_confirm_password", "Password@123")
-        tap("signup_terms")
-        tap("signup_button")
-
-        rule.runOnIdle {
-            assertEquals(
-                listOf("Test User", "test@example.com", "Password@123", "Password@123"),
-                result
-            )
-        }
+        Intents.intended(hasComponent(LoginActivity::class.java.name))
     }
 
     @Test
-    fun loginRow_triggersCallback() {
-        var clicked = false
-        rule.setContent { SignUpScreen(onLoginClick = { clicked = true }) }
+    fun agreeingToTerms_enablesButton() {
+        composeRule.onNodeWithTag("signup_button").assertIsNotEnabled()
+        composeRule.onNodeWithTag("signup_terms").performScrollTo().performClick()
+        composeRule.onNodeWithTag("signup_button").assertIsEnabled()
+    }
 
-        tap("signup_login")
+    // Remove @Ignore to run. This creates a real account each time.
+    @Ignore("Creates a real Firebase account")
+    @Test
+    fun successfulSignUp_navigatesToLogin() {
+        val email = "test${System.currentTimeMillis()}@example.com"
+        val fields = listOf(
+            "signup_full_name" to "Test User",
+            "signup_email" to email,
+            "signup_password" to "Password@123",
+            "signup_confirm_password" to "Password@123"
+        )
+        fields.forEach { (tag, value) ->
+            composeRule.onNodeWithTag(tag).performScrollTo().performTextInput(value)
+        }
+        composeRule.onNodeWithTag("signup_terms").performScrollTo().performClick()
+        composeRule.onNodeWithTag("signup_button").performScrollTo().performClick()
 
-        rule.runOnIdle { assertTrue(clicked) }
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            Intents.getIntents().any {
+                it.component?.className == LoginActivity::class.java.name
+            }
+        }
+        Intents.intended(hasComponent(LoginActivity::class.java.name))
     }
 }
