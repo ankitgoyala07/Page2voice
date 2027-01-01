@@ -188,6 +188,15 @@ fun ListeningStatisticsScreen(
                     .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                if (isLoading) {
+                    StatisticsMessage("Loading listening statistics…", showProgress = true)
+                } else if (!isSignedIn) {
+                    StatisticsMessage("Sign in to view your listening statistics.")
+                } else if (errorMessage != null) {
+                    StatisticsMessage(errorMessage)
+                } else if (sessions.isEmpty()) {
+                    StatisticsMessage("Your listening statistics will appear here after you listen to a document.")
+                } else {
                 Spacer(modifier = Modifier.height(4.dp))
 
                 // Card 1: Daily Average
