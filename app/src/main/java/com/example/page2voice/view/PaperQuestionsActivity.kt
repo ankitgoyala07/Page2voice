@@ -1,53 +1,53 @@
 package com.example.page2voice.view
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,78 +55,78 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.page2voice.model.PracticeQuestionModel
+import com.example.page2voice.repository.PracticeQuestionRepoImpl
 import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.ui.theme.PaperQuestionsBackground
 import com.example.page2voice.ui.theme.PaperQuestionsBorder
 import com.example.page2voice.ui.theme.PaperQuestionsCardAccent
 import com.example.page2voice.ui.theme.PaperQuestionsChip
 import com.example.page2voice.ui.theme.PaperQuestionsPrimary
+import com.example.page2voice.ui.theme.PaperQuestionsSecondaryText
 import com.example.page2voice.ui.theme.PaperQuestionsSuggestedBackground
 import com.example.page2voice.ui.theme.PaperQuestionsText
-import com.example.page2voice.ui.theme.PaperQuestionsSecondaryText
 import com.example.page2voice.ui.theme.PaperQuestionsWhite
-import kotlinx.coroutines.launch
+import com.example.page2voice.viewmodel.PracticeQuestionViewModel
 
 class PaperQuestionsActivity : ComponentActivity() {
+
+    private lateinit var viewModel: PracticeQuestionViewModel
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            Page2VoiceTheme {
-                PaperQuestionsScreen(onBack = { finish() })
+
+        val documentId = intent.getStringExtra("documentId").orEmpty()
+        val documentTitle = intent.getStringExtra("documentTitle") ?: "My Scanned Document"
+
+        viewModel = PracticeQuestionViewModel(PracticeQuestionRepoImpl())
+        viewModel.getQuestions(documentId, documentTitle) { success, msg ->
+            if (!success) {
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
         }
-    }
-}
 
-@Composable
-fun PaperQuestionsScreen(onBack: () -> Unit = {}) {
-    var saved by remember { mutableStateOf(false) }
-    var menuExpanded by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+        setContent {
+            Page2VoiceTheme {
+                val questions by viewModel.questions.observeAsState(emptyList())
+                val isLoading by viewModel.loading.observeAsState(false)
+                val isGenerating by viewModel.generating.observeAsState(false)
+                var showBookmarkedOnly by remember { mutableStateOf(false) }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = PaperQuestionsBackground,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = {
-            GenerateQuestionsButton(
-                onClick = {
-                    scope.launch {
-                        snackbarHostState.showSnackbar("Your next questions will appear here.")
-                    }
+                val visibleQuestions = if (showBookmarkedOnly) {
+                    questions.filter { it.bookmarked }
+                } else {
+                    questions
                 }
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .statusBarsPadding()
-                .navigationBarsPadding()
-        ) {
-            PaperQuestionsHeader(
-                saved = saved,
-                menuExpanded = menuExpanded,
-                onBack = onBack,
-                onSavedChange = { saved = it },
-                onMenuChange = { menuExpanded = it }
-            )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
-            ) {
-                PracticeQuestionCard(
-                    saved = saved,
-                    onSavedChange = { saved = it }
+                PaperQuestionsScreen(
+                    documentTitle = documentTitle,
+                    questions = visibleQuestions,
+                    showBookmarkedOnly = showBookmarkedOnly,
+                    isLoading = isLoading || (isGenerating && questions.isEmpty()),
+                    isGenerating = isGenerating,
+                    onBack = { finish() },
+                    onToggleBookmarkedFilter = { showBookmarkedOnly = !showBookmarkedOnly },
+                    onToggleQuestionBookmark = { question ->
+                        viewModel.toggleBookmark(documentId, question) { _, msg ->
+                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onGenerateMore = {
+                        viewModel.generateMoreQuestions(documentId, documentTitle, 3) { _, msg ->
+                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onClearAll = {
+                        viewModel.clearQuestions(documentId) { _, msg ->
+                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 )
             }
         }
@@ -134,12 +134,121 @@ fun PaperQuestionsScreen(onBack: () -> Unit = {}) {
 }
 
 @Composable
+fun PaperQuestionsScreen(
+    documentTitle: String = "Deep Work",
+    questions: List<PracticeQuestionModel> = listOf(
+        PracticeQuestionModel(
+            id = "preview_1",
+            documentTitle = "Deep Work",
+            questionNumber = 1,
+            topicTag = "Core Thesis",
+            questionText = "What is the \"Deep Work Hypothesis\" and why does Newport argue it creates an economic advantage?",
+            suggestedAnswer = "The hypothesis states that deep work is becoming rare while simultaneously becoming more valuable. Those who master intense cognitive focus can learn complex tasks faster and produce higher quality results.",
+            sourceLabel = "Source: Introduction & Chapter 1",
+            confidence = "High Confidence"
+        )
+    ),
+    showBookmarkedOnly: Boolean = false,
+    isLoading: Boolean = false,
+    isGenerating: Boolean = false,
+    onBack: () -> Unit = {},
+    onToggleBookmarkedFilter: () -> Unit = {},
+    onToggleQuestionBookmark: (PracticeQuestionModel) -> Unit = {},
+    onGenerateMore: () -> Unit = {},
+    onClearAll: () -> Unit = {}
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = PaperQuestionsBackground,
+        bottomBar = {
+            GenerateQuestionsButton(
+                isGenerating = isGenerating,
+                onClick = onGenerateMore
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            PaperQuestionsHeader(
+                documentTitle = documentTitle,
+                showBookmarkedOnly = showBookmarkedOnly,
+                menuExpanded = menuExpanded,
+                onBack = onBack,
+                onToggleBookmarkedFilter = onToggleBookmarkedFilter,
+                onMenuChange = { menuExpanded = it },
+                onClearAll = onClearAll
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                when {
+                    isLoading -> {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            CircularProgressIndicator(color = PaperQuestionsPrimary)
+                            Text(
+                                text = "Generating practice questions…",
+                                color = PaperQuestionsSecondaryText,
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
+                    questions.isEmpty() -> {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            color = PaperQuestionsWhite,
+                            border = BorderStroke(1.dp, PaperQuestionsBorder)
+                        ) {
+                            Text(
+                                text = if (showBookmarkedOnly) {
+                                    "No bookmarked questions yet. Tap the bookmark icon on any question to save it."
+                                } else {
+                                    "No practice questions yet. Tap Generate 3 More Questions below."
+                                },
+                                modifier = Modifier.padding(20.dp),
+                                color = PaperQuestionsSecondaryText,
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
+                    else -> {
+                        questions.forEach { question ->
+                            PracticeQuestionCard(
+                                question = question,
+                                onToggleBookmark = { onToggleQuestionBookmark(question) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun PaperQuestionsHeader(
-    saved: Boolean,
+    documentTitle: String,
+    showBookmarkedOnly: Boolean,
     menuExpanded: Boolean,
     onBack: () -> Unit,
-    onSavedChange: (Boolean) -> Unit,
-    onMenuChange: (Boolean) -> Unit
+    onToggleBookmarkedFilter: () -> Unit,
+    onMenuChange: (Boolean) -> Unit,
+    onClearAll: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -148,7 +257,7 @@ private fun PaperQuestionsHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onBack, modifier = Modifier.size(44.dp)) {
-            Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = PaperQuestionsPrimary)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = PaperQuestionsPrimary)
         }
         Column(
             modifier = Modifier
@@ -165,18 +274,19 @@ private fun PaperQuestionsHeader(
                 maxLines = 1
             )
             Text(
-                text = "Deep Work • Cal Newport",
+                text = documentTitle,
                 color = PaperQuestionsSecondaryText,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
-        IconButton(onClick = { onSavedChange(!saved) }, modifier = Modifier.size(42.dp)) {
+        IconButton(onClick = onToggleBookmarkedFilter, modifier = Modifier.size(42.dp)) {
             Icon(
-                imageVector = if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                contentDescription = if (saved) "Remove saved questions" else "Save questions",
-                tint = PaperQuestionsSecondaryText
+                imageVector = if (showBookmarkedOnly) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                contentDescription = if (showBookmarkedOnly) "Show all questions" else "Show bookmarked only",
+                tint = if (showBookmarkedOnly) PaperQuestionsPrimary else PaperQuestionsSecondaryText
             )
         }
         Box {
@@ -185,8 +295,18 @@ private fun PaperQuestionsHeader(
             }
             DropdownMenu(expanded = menuExpanded, onDismissRequest = { onMenuChange(false) }) {
                 DropdownMenuItem(
-                    text = { Text(if (saved) "Remove bookmark" else "Bookmark questions") },
-                    onClick = { onSavedChange(!saved); onMenuChange(false) }
+                    text = { Text(if (showBookmarkedOnly) "Show all questions" else "Show bookmarked only") },
+                    onClick = {
+                        onToggleBookmarkedFilter()
+                        onMenuChange(false)
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Clear all questions") },
+                    onClick = {
+                        onClearAll()
+                        onMenuChange(false)
+                    }
                 )
             }
         }
@@ -195,14 +315,14 @@ private fun PaperQuestionsHeader(
 
 @Composable
 private fun PracticeQuestionCard(
-    saved: Boolean,
-    onSavedChange: (Boolean) -> Unit
+    question: PracticeQuestionModel,
+    onToggleBookmark: () -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = PaperQuestionsWhite,
-        border = androidx.compose.foundation.BorderStroke(1.dp, PaperQuestionsBorder)
+        border = BorderStroke(1.dp, PaperQuestionsBorder)
     ) {
         Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             Box(
@@ -218,7 +338,7 @@ private fun PracticeQuestionCard(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Q1 • Core Thesis",
+                        text = "Q${question.questionNumber} • ${question.topicTag}",
                         modifier = Modifier
                             .clip(RoundedCornerShape(7.dp))
                             .background(PaperQuestionsChip)
@@ -229,10 +349,10 @@ private fun PracticeQuestionCard(
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { onSavedChange(!saved) }, modifier = Modifier.size(30.dp)) {
+                    IconButton(onClick = onToggleBookmark, modifier = Modifier.size(30.dp)) {
                         Icon(
-                            imageVector = if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = if (saved) "Remove bookmark" else "Bookmark question",
+                            imageVector = if (question.bookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                            contentDescription = if (question.bookmarked) "Remove bookmark" else "Bookmark question",
                             tint = PaperQuestionsPrimary,
                             modifier = Modifier.size(21.dp)
                         )
@@ -240,7 +360,7 @@ private fun PracticeQuestionCard(
                 }
 
                 Text(
-                    text = "What is the \"Deep Work Hypothesis\" and why does Newport argue it creates an economic advantage?",
+                    text = question.questionText,
                     modifier = Modifier.padding(top = 12.dp, bottom = 17.dp),
                     color = PaperQuestionsText,
                     fontSize = 18.sp,
@@ -248,14 +368,22 @@ private fun PracticeQuestionCard(
                     fontWeight = FontWeight.Medium
                 )
 
-                SuggestedAnswerCard()
+                SuggestedAnswerCard(
+                    suggestedAnswer = question.suggestedAnswer,
+                    sourceLabel = question.sourceLabel,
+                    confidence = question.confidence
+                )
             }
         }
     }
 }
 
 @Composable
-private fun SuggestedAnswerCard() {
+private fun SuggestedAnswerCard(
+    suggestedAnswer: String,
+    sourceLabel: String,
+    confidence: String
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -279,7 +407,7 @@ private fun SuggestedAnswerCard() {
             )
         }
         Text(
-            text = "The hypothesis states that deep work is becoming rare while simultaneously becoming more valuable. Those who master intense cognitive focuses can learn complex tasks faster and produce higher quality results than competitors distracted by shallow work.",
+            text = suggestedAnswer,
             modifier = Modifier.padding(top = 10.dp),
             color = PaperQuestionsText,
             fontSize = 15.sp,
@@ -294,13 +422,15 @@ private fun SuggestedAnswerCard() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Source: Introduction & Chapter 1",
+                text = sourceLabel,
                 color = PaperQuestionsPrimary,
                 fontSize = 12.sp,
-                lineHeight = 16.sp
+                lineHeight = 16.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Icon(
-                Icons.Default.MenuBook,
+                Icons.AutoMirrored.Filled.MenuBook,
                 contentDescription = "Open source",
                 tint = PaperQuestionsPrimary,
                 modifier = Modifier
@@ -319,7 +449,7 @@ private fun SuggestedAnswerCard() {
                 modifier = Modifier.size(15.dp)
             )
             Text(
-                text = "High Confidence",
+                text = confidence,
                 modifier = Modifier.padding(start = 5.dp),
                 color = PaperQuestionsSecondaryText,
                 fontSize = 13.sp
@@ -329,13 +459,17 @@ private fun SuggestedAnswerCard() {
 }
 
 @Composable
-private fun GenerateQuestionsButton(onClick: () -> Unit) {
+private fun GenerateQuestionsButton(
+    isGenerating: Boolean,
+    onClick: () -> Unit
+) {
     Surface(
         color = PaperQuestionsBackground,
         shadowElevation = 0.dp
     ) {
         TextButton(
             onClick = onClick,
+            enabled = !isGenerating,
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
@@ -344,21 +478,38 @@ private fun GenerateQuestionsButton(onClick: () -> Unit) {
                 .border(1.dp, PaperQuestionsBorder, RoundedCornerShape(15.dp)),
             shape = RoundedCornerShape(15.dp)
         ) {
-            Icon(
-                Icons.Default.AutoAwesome,
-                contentDescription = null,
-                tint = PaperQuestionsPrimary,
-                modifier = Modifier.size(20.dp)
-            )
-            Text(
-                text = "Generate 3 More Questions",
-                modifier = Modifier.padding(start = 9.dp),
-                color = PaperQuestionsPrimary,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                maxLines = 1
-            )
+            if (isGenerating) {
+                CircularProgressIndicator(
+                    color = PaperQuestionsPrimary,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "Generating…",
+                    modifier = Modifier.padding(start = 9.dp),
+                    color = PaperQuestionsPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
+                )
+            } else {
+                Icon(
+                    Icons.Default.AutoAwesome,
+                    contentDescription = null,
+                    tint = PaperQuestionsPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = "Generate 3 More Questions",
+                    modifier = Modifier.padding(start = 9.dp),
+                    color = PaperQuestionsPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
+                )
+            }
         }
     }
 }

@@ -2,6 +2,7 @@ package com.example.page2voice.view
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -12,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,8 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountTree
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.HelpOutline
@@ -32,24 +34,38 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.page2voice.model.DocumentCard
+import com.example.page2voice.model.SummaryModel
+import com.example.page2voice.repository.SummaryRepoImpl
 import com.example.page2voice.ui.theme.Border
 import com.example.page2voice.ui.theme.ChipBackground
 import com.example.page2voice.ui.theme.MainText
@@ -59,34 +75,150 @@ import com.example.page2voice.ui.theme.Page2VoiceTheme
 import com.example.page2voice.ui.theme.Primary
 import com.example.page2voice.ui.theme.SecondaryText
 import com.example.page2voice.ui.theme.Surface
+import com.example.page2voice.viewmodel.SummaryViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class AiStudyToolsActivity : ComponentActivity() {
+
+    private lateinit var viewModel: SummaryViewModel
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        viewModel = SummaryViewModel(SummaryRepoImpl())
+        viewModel.getUserDocuments()
+        viewModel.getSavedSummaries()
+
         setContent {
             Page2VoiceTheme {
+                val documents by viewModel.documents.observeAsState(emptyList())
+                val summaries by viewModel.allSummaries.observeAsState(emptyList())
+                val isLoading by viewModel.loading.observeAsState(false)
+                var selectedDocIndex by remember { mutableIntStateOf(0) }
+                var showSourceDialog by remember { mutableStateOf(false) }
+                var showAllMaterials by remember { mutableStateOf(false) }
+
+                val activeDoc = documents.getOrNull(selectedDocIndex) ?: documents.firstOrNull()
+
                 AiStudyToolsScreen(
+                    activeDocument = activeDoc,
+                    recentSummaries = if (showAllMaterials) summaries else summaries.take(3),
+                    totalSummaryCount = summaries.size,
+                    isLoading = isLoading,
+                    showingAll = showAllMaterials,
                     onBack = { finish() },
-                    onGeneratorSelected = { generator ->
-                        if (generator == "Summary") {
-                            startActivity(Intent(this, AiSummaryResultActivity::class.java))
+                    onChangeSource = {
+                        if (documents.isEmpty()) {
+                            Toast.makeText(this, "No documents found. Scan or upload a PDF first.", Toast.LENGTH_SHORT).show()
+                        } else {
+                            showSourceDialog = true
                         }
+                    },
+                    onGeneratorSelected = { generator ->
+                        when (generator) {
+                            "Summary" -> {
+                                val intent = Intent(this, AiSummaryResultActivity::class.java).apply {
+                                    putExtra("documentId", activeDoc?.id.orEmpty())
+                                    putExtra("documentTitle", activeDoc?.title ?: "My Scanned Document")
+                                    putExtra("pageCount", activeDoc?.pageCount ?: 1)
+                                }
+                                startActivity(intent)
+                            }
+                            "Short Answers" -> {
+                                val intent = Intent(this, PaperQuestionsActivity::class.java).apply {
+                                    putExtra("documentId", activeDoc?.id.orEmpty())
+                                    putExtra("documentTitle", activeDoc?.title ?: "My Scanned Document")
+                                }
+                                startActivity(intent)
+                            }
+                            else -> {
+                                Toast.makeText(this, "$generator is coming soon. Try Summary or Short Answers!", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
+                    onViewAll = { showAllMaterials = !showAllMaterials },
+                    onShareMaterial = { summary ->
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "Summary: ${summary.documentTitle}")
+                            putExtra(Intent.EXTRA_TEXT, "${summary.documentTitle}\n\n${summary.summaryText}")
+                        }
+                        startActivity(Intent.createChooser(shareIntent, "Share Summary"))
+                    },
+                    onOpenMaterial = { summary ->
+                        startActivity(
+                            Intent(this, AiSummaryResultActivity::class.java)
+                                .putExtra("summaryId", summary.id)
+                        )
                     }
                 )
+
+                if (showSourceDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showSourceDialog = false },
+                        title = { Text("Select Source Document", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) },
+                        text = {
+                            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                                documents.forEachIndexed { index, doc ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                selectedDocIndex = index
+                                                showSourceDialog = false
+                                            }
+                                            .padding(vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        RadioButton(
+                                            selected = index == selectedDocIndex,
+                                            onClick = {
+                                                selectedDocIndex = index
+                                                showSourceDialog = false
+                                            }
+                                        )
+                                        Column(modifier = Modifier.padding(start = 8.dp)) {
+                                            Text(doc.title, color = MainText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                            Text(doc.subtitle, color = SecondaryText, fontSize = 12.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showSourceDialog = false }) { Text("Close") }
+                        }
+                    )
+                }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::viewModel.isInitialized) {
+            viewModel.getUserDocuments()
+            viewModel.getSavedSummaries()
         }
     }
 }
 
 @Composable
 fun AiStudyToolsScreen(
+    activeDocument: DocumentCard? = DocumentCard(title = "Deep Work", subtitle = "Scanned • 3 pages", pageCount = 3),
+    recentSummaries: List<SummaryModel> = emptyList(),
+    totalSummaryCount: Int = recentSummaries.size,
+    isLoading: Boolean = false,
+    showingAll: Boolean = false,
     onBack: () -> Unit = {},
     onChangeSource: () -> Unit = {},
     onGeneratorSelected: (String) -> Unit = {},
     onViewAll: () -> Unit = {},
-    onShareMaterial: () -> Unit = {},
-    onOpenMaterial: () -> Unit = {}
+    onShareMaterial: (SummaryModel) -> Unit = {},
+    onOpenMaterial: (SummaryModel) -> Unit = {}
 ) {
     Scaffold(containerColor = OcrBackground) { innerPadding ->
         Column(
@@ -104,7 +236,7 @@ fun AiStudyToolsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Primary)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Primary)
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -122,7 +254,7 @@ fun AiStudyToolsScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                IconButton(onClick = {}) {
+                IconButton(onClick = onChangeSource) {
                     Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = SecondaryText)
                 }
             }
@@ -133,7 +265,8 @@ fun AiStudyToolsScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
-                ActiveSourceCard(onChangeSource)
+                ActiveSourceCard(activeDocument = activeDocument, onChangeSource = onChangeSource)
+
                 Text(
                     "Study Generators",
                     modifier = Modifier.padding(top = 18.dp, bottom = 12.dp),
@@ -178,7 +311,7 @@ fun AiStudyToolsScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        "3",
+                        "$totalSummaryCount",
                         modifier = Modifier
                             .padding(start = 6.dp)
                             .clip(RoundedCornerShape(20.dp))
@@ -189,7 +322,7 @@ fun AiStudyToolsScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        "View all",
+                        if (showingAll) "Show less" else "View all",
                         modifier = Modifier
                             .padding(start = 14.dp)
                             .clickable(onClick = onViewAll),
@@ -197,14 +330,51 @@ fun AiStudyToolsScreen(
                         fontSize = 12.sp
                     )
                 }
-                RecentMaterialCard(onShareMaterial, onOpenMaterial)
+
+                when {
+                    isLoading && recentSummaries.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = Primary)
+                        }
+                    }
+                    recentSummaries.isEmpty() -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Surface)
+                                .border(1.dp, Border, RoundedCornerShape(16.dp))
+                                .padding(16.dp)
+                        ) {
+                            Text(
+                                "No study materials yet. Tap Summary above to generate one from your document.",
+                                color = SecondaryText,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                    else -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            recentSummaries.forEach { summary ->
+                                RecentMaterialCard(
+                                    summary = summary,
+                                    onShare = { onShareMaterial(summary) },
+                                    onOpen = { onOpenMaterial(summary) }
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ActiveSourceCard(onChangeSource: () -> Unit) {
+private fun ActiveSourceCard(activeDocument: DocumentCard?, onChangeSource: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -234,14 +404,22 @@ private fun ActiveSourceCard(onChangeSource: () -> Unit) {
                 fontSize = 10.sp
             )
             Text(
-                "Deep Work",
+                activeDocument?.title ?: "No document yet",
                 modifier = Modifier.padding(top = 3.dp),
                 color = MainText,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif
+                fontFamily = FontFamily.Serif,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            Text("Cal Newport • 284 pages", color = SecondaryText, fontSize = 11.sp)
+            Text(
+                activeDocument?.subtitle ?: "Scan or upload a PDF on Home",
+                color = SecondaryText,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
         Button(
             onClick = onChangeSource,
@@ -258,7 +436,7 @@ private fun ActiveSourceCard(onChangeSource: () -> Unit) {
 @Composable
 private fun GeneratorCard(
     title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -292,7 +470,19 @@ private fun GeneratorCard(
 }
 
 @Composable
-private fun RecentMaterialCard(onShare: () -> Unit, onOpen: () -> Unit) {
+private fun RecentMaterialCard(
+    summary: SummaryModel,
+    onShare: () -> Unit,
+    onOpen: () -> Unit
+) {
+    val dateText = remember(summary.createdAt) {
+        if (summary.createdAt > 0L) {
+            SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(Date(summary.createdAt))
+        } else {
+            "Just now"
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -303,7 +493,7 @@ private fun RecentMaterialCard(onShare: () -> Unit, onOpen: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Flashcards • 24 cards",
+                "Summary • ${summary.readTimeLabel}",
                 modifier = Modifier
                     .clip(RoundedCornerShape(7.dp))
                     .background(OcrSoftBlue)
@@ -313,14 +503,16 @@ private fun RecentMaterialCard(onShare: () -> Unit, onOpen: () -> Unit) {
                 fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.weight(1f))
-            Text("Today, 10:45 AM", color = SecondaryText, fontSize = 11.sp)
+            Text(dateText, color = SecondaryText, fontSize = 11.sp)
         }
         Text(
-            "Deep Work (Chapter 2)",
+            summary.documentTitle,
             modifier = Modifier.padding(top = 8.dp),
             color = MainText,
             fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -335,7 +527,7 @@ private fun RecentMaterialCard(onShare: () -> Unit, onOpen: () -> Unit) {
                 modifier = Modifier.height(36.dp),
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Primary),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 0.dp)
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
             ) {
                 Text("Open", fontSize = 12.sp)
             }

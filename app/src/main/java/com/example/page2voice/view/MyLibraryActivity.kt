@@ -118,6 +118,7 @@ fun MyLibraryBody(onDocumentClick: (LibraryDocument) -> Unit = {}) {
         when (selectedFilter) {
             1 -> documents.filter { it.title.trim().endsWith(".pdf", ignoreCase = true) }
             2 -> documents.filter { it.documentType.equals("SCANNED", ignoreCase = true) }
+            3 -> documents.filter { it.documentType.equals("SUMMARY", ignoreCase = true) }
             else -> documents
         }
     }
@@ -480,7 +481,11 @@ private fun LibraryBookCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (document.documentType.equals("SCANNED", ignoreCase = true)) "Scanned" else "Document",
+                        text = when {
+                            document.documentType.equals("SCANNED", ignoreCase = true) -> "Scanned"
+                            document.documentType.equals("SUMMARY", ignoreCase = true) -> "Summary"
+                            else -> "Document"
+                        },
                         modifier = Modifier
                             .clip(RoundedCornerShape(5.dp))
                             .background(ChipBackground)

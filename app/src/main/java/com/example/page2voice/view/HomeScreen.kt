@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -56,6 +57,7 @@ fun HomeScreen(
     errorMessage: String? = null,
     onScanClick: () -> Unit = {},
     onUploadClick: () -> Unit = {},
+    onAiToolsClick: () -> Unit = {},
     onDocumentClick: (DocumentCard) -> Unit = {}
 ) {
     Column(
@@ -96,7 +98,8 @@ fun HomeScreen(
 
         HomeActionSection(
             onScanClick = onScanClick,
-            onUploadClick = onUploadClick
+            onUploadClick = onUploadClick,
+            onAiToolsClick = onAiToolsClick
         )
 
         Spacer(modifier = Modifier.height(Dimens.lg))
@@ -184,23 +187,32 @@ fun HomeScreen(
 @Composable
 private fun HomeActionSection(
     onScanClick: () -> Unit,
-    onUploadClick: () -> Unit
+    onUploadClick: () -> Unit,
+    onAiToolsClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            HomeActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Scan Document",
+                icon = Icons.Default.DocumentScanner,
+                onClick = onScanClick
+            )
+            HomeActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Upload PDF",
+                icon = Icons.Default.UploadFile,
+                onClick = onUploadClick
+            )
+        }
         HomeActionCard(
-            modifier = Modifier.weight(1f),
-            title = "Scan Document",
-            icon = Icons.Default.DocumentScanner,
-            onClick = onScanClick
-        )
-        HomeActionCard(
-            modifier = Modifier.weight(1f),
-            title = "Upload PDF",
-            icon = Icons.Default.UploadFile,
-            onClick = onUploadClick
+            modifier = Modifier.fillMaxWidth(),
+            title = "AI Study Tools & Summary",
+            icon = Icons.Default.AutoAwesome,
+            onClick = onAiToolsClick
         )
     }
 }

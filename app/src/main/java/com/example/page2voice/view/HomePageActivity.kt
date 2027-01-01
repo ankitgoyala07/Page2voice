@@ -200,6 +200,9 @@ fun HomepageBody(initialTab: Int = 0) {
                     onUploadClick = {
                         pdfPickerLauncher.launch(arrayOf("application/pdf"))
                     },
+                    onAiToolsClick = {
+                        activity?.startActivity(Intent(activity, AiStudyToolsActivity::class.java))
+                    },
                     onDocumentClick = { document ->
                         viewModel.togglePlayPause(document)
                     }
